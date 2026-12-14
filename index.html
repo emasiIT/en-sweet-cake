@@ -425,7 +425,7 @@
               <li class="is-star">Yogurt Lựu &amp; Trà Xanh</li>
               <li class="is-star">Trà Xanh - Phúc Bồn Tử</li>
               <li class="is-star">Dừa - Khoai Môn</li>
-              <li class="is-star">Choco Coffee Mascapone</li>
+              <li class="is-star">Choco Coffee Mascarpone</li>
               <li class="is-star">Trứng Muối - Phô Mai</li>
               <li class="is-star">Trà Lài - Vải</li>
               <li>Khoai Lang - Vanilla</li>
@@ -646,20 +646,20 @@
         </button>
       </div>
 
-      <div class="area-list">
+        <div class="area-list">
         <button class="area-option is-selected" type="button" data-area="Quận 11, TP.HCM (Trung tâm bếp)">
           <strong>Quận 11 (Trung tâm bếp Énn)</strong>
           <span>Giao nhanh ~15–25 phút • Phí app nội quận tối ưu</span>
         </button>
-        <button class="area-option" type="button" data-area="Quận 10, Quận 5, Quận 6">
+        <button class="area-option" type="button" data-area="Quận 10 • Quận 5 • Quận 6">
           <strong>Quận 10 • Quận 5 • Quận 6</strong>
           <span>Trong 4–6km • Nhận bánh sau 3–4 tiếng đặt trước</span>
         </button>
-        <button class="area-option" type="button" data-area="Quận 1, Quận 3, Phú Nhuận, Tân Bình">
+        <button class="area-option" type="button" data-area="Quận 1 • Quận 3 • Phú Nhuận • Tân Bình">
           <strong>Quận 1 • Quận 3 • Phú Nhuận • Tân Bình</strong>
           <span>Trong 6–10km • Hỗ trợ Freeship tới 40k đơn từ 600k</span>
         </button>
-        <button class="area-option" type="button" data-area="Bình Thạnh, Tân Phú, Quận 4, Quận 7, Gò Vấp">
+        <button class="area-option" type="button" data-area="Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp">
           <strong>Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp</strong>
           <span>Trong 8–13km • Đặt trước sớm để giữ khung giờ đẹp</span>
         </button>
@@ -747,14 +747,26 @@
             <p id="co-date-error" class="field-error" hidden></p>
           </div>
           <div class="form-row">
-            <label for="co-slot">Khung giờ nhận</label>
-            <select id="co-slot" name="slot">
+            <label for="co-slot">Khung giờ nhận <span class="req">*</span></label>
+            <select id="co-slot" name="slot" aria-describedby="co-slot-error">
               <option value="Trong ngày (sau 3-4 tiếng)">Trong ngày (sau 3-4 tiếng)</option>
               <option value="Sáng 09:00 - 11:30">Sáng 09:00 - 11:30</option>
               <option value="Chiều 14:00 - 17:00" selected>Chiều 14:00 - 17:00</option>
               <option value="Tối 17:30 - 19:30">Tối 17:30 - 19:30</option>
             </select>
+            <p id="co-slot-error" class="field-error" hidden></p>
           </div>
+        </div>
+        <p id="co-slot-notice" class="slot-notice" hidden></p>
+
+        <div class="form-row">
+          <label for="co-area">Khu vực giao hàng (đồng bộ với tiêu đề) <span class="req">*</span></label>
+          <select id="co-area" name="area">
+            <option value="Quận 11, TP.HCM (Trung tâm bếp)">Quận 11, TP.HCM (Trung tâm bếp)</option>
+            <option value="Quận 10 • Quận 5 • Quận 6">Quận 10 • Quận 5 • Quận 6</option>
+            <option value="Quận 1 • Quận 3 • Phú Nhuận • Tân Bình">Quận 1 • Quận 3 • Phú Nhuận • Tân Bình</option>
+            <option value="Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp">Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp</option>
+          </select>
         </div>
 
         <div class="form-row">
@@ -764,13 +776,15 @@
         </div>
 
         <div class="form-row">
-          <label for="co-note">Lời chúc viết thiệp / ghi chú giao hàng</label>
-          <input id="co-note" name="note" type="text" placeholder="VD: Ghi thiệp Chúc mừng sinh nhật, giao cổng phụ...">
+          <label id="co-note-label" for="co-note">Nội dung tag chúc mừng &amp; ghi chú giao hàng</label>
+          <input id="co-note" name="note" type="text" placeholder="VD: Chọn tag chúc mừng, ghi chú giao cổng trước...">
         </div>
 
         <div class="cart-totals">
-          <div><span>Tạm tính bánh &amp; thiệp</span><strong id="cart-subtotal">0 đ</strong></div>
-          <div><span>Phí ship (theo app)</span><strong id="cart-ship-status">Tính theo app</strong></div>
+          <div><span>Tiền bánh</span><strong id="cart-cake-subtotal">0 đ</strong></div>
+          <div><span>Tag / Thiệp kèm hộp</span><strong id="cart-gift-subtotal">0 đ</strong></div>
+          <div class="cart-totals-main"><span>Tạm tính bánh &amp; thiệp (chưa gồm ship)</span><strong id="cart-subtotal">0 đ</strong></div>
+          <div><span>Phí ship (trả riêng theo app)</span><strong id="cart-ship-status">Tính theo app</strong></div>
         </div>
 
         <button class="btn-burgundy btn-full" type="submit">XÁC NHẬN ĐẶT BÁNH TRƯỚC</button>
@@ -788,6 +802,7 @@
         </div>
         <p id="confirm-order-text"></p>
         <div class="confirm-actions">
+          <button id="copy-order-btn" class="btn-outline-burgundy" type="button">Sao chép nội dung đơn</button>
           <a class="btn-outline-burgundy" href="https://www.facebook.com/profile.php?id=100063568509944" target="_blank" rel="noopener noreferrer">Nhắn Facebook Énn</a>
           <button id="new-order-btn" class="btn-burgundy" type="button">Đặt thêm đơn mới</button>
         </div>

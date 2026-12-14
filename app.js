@@ -1,7 +1,32 @@
 (() => {
   'use strict';
 
+  const STORAGE_KEY = 'enn_sweet_cake_state_v1';
+  const FREESHIP_THRESHOLD = 600000;
   const BASE_SINGLE_TART_PRICE = 54000;
+  const LEAD_BUFFER_MINUTES = 180; // 3-4 tiếng chuẩn bị trước khi giao
+  const SHOP_CLOSE_MINUTES = 1200; // 20:00
+
+  const DEFAULT_AREA = 'Quận 11, TP.HCM (Trung tâm bếp)';
+  const VALID_AREAS = [
+    'Quận 11, TP.HCM (Trung tâm bếp)',
+    'Quận 10 • Quận 5 • Quận 6',
+    'Quận 1 • Quận 3 • Phú Nhuận • Tân Bình',
+    'Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp',
+  ];
+
+  const DEFAULT_GIFT_OPTION = 'Tag chúc mừng miễn phí';
+  const VALID_GIFT_OPTIONS = [
+    'Tag chúc mừng miễn phí',
+    'Thiệp viết tay (+5.000 đ)',
+  ];
+
+  const SLOT_RULES = [
+    { value: 'Trong ngày (sau 3-4 tiếng)', type: 'asap', maxEndMinutes: SHOP_CLOSE_MINUTES, leadMinutes: LEAD_BUFFER_MINUTES },
+    { value: 'Sáng 09:00 - 11:30', type: 'fixed', startMinutes: 540, endMinutes: 690, leadMinutes: LEAD_BUFFER_MINUTES },
+    { value: 'Chiều 14:00 - 17:00', type: 'fixed', startMinutes: 840, endMinutes: 1020, leadMinutes: LEAD_BUFFER_MINUTES },
+    { value: 'Tối 17:30 - 19:30', type: 'fixed', startMinutes: 1050, endMinutes: 1170, leadMinutes: LEAD_BUFFER_MINUTES },
+  ];
 
   // Single source of truth for box-tier pricing (aligned 1:1 with #menu-board)
   const TART_BOX_TIERS = {
@@ -17,7 +42,7 @@
     { id: 'yogurt-luu-tra-xanh', name: 'Yogurt Lựu & Trà Xanh', price: 54000, isStar: true, isNoel: false },
     { id: 'tra-xanh-phuc-bon-tu', name: 'Trà Xanh - Phúc Bồn Tử', price: 54000, isStar: true, isNoel: false },
     { id: 'dua-khoai-mon', name: 'Dừa - Khoai Môn', price: 54000, isStar: true, isNoel: false },
-    { id: 'choco-coffee-mascapone', name: 'Choco Coffee Mascapone', price: 54000, isStar: true, isNoel: false },
+    { id: 'choco-coffee-mascarpone', name: 'Choco Coffee Mascarpone', price: 54000, isStar: true, isNoel: false },
     { id: 'trung-muoi-pho-mai', name: 'Trứng Muối - Phô Mai', price: 54000, isStar: true, isNoel: false },
     { id: 'tra-lai-vai', name: 'Trà Lài - Vải', price: 54000, isStar: true, isNoel: false },
     { id: 'khoai-lang-vanilla', name: 'Khoai Lang - Vanilla', price: 54000, isStar: false, isNoel: false },
@@ -68,13 +93,13 @@
     },
     {
       id: 'tart-choco-coffee',
-      name: 'Mini Tart Choco Coffee Mascapone',
+      name: 'Mini Tart Choco Coffee Mascarpone',
       category: 'tart',
       categoryLabel: 'Mini Tart 8cm',
       badge: 'Hợp cà phê',
       featuredRank: 3,
       orderMode: 'single',
-      flavorId: 'choco-coffee-mascapone',
+      flavorId: 'choco-coffee-mascarpone',
       unitPrice: 54000,
       image: 'assets/photos/tart-choco-coffee.webp',
       hoverImage: 'assets/photos/tart-rack-assorted.webp',
@@ -274,6 +299,8 @@
     sort: 'featured',
     cart: [],
     activeSlide: 0,
+    area: DEFAULT_AREA,
+    giftOption: DEFAULT_GIFT_OPTION,
   };
 
   const builderState = {
@@ -308,6 +335,8 @@
   const checkoutConfirm = document.getElementById('checkout-confirm');
   const freeshipTextEl = document.getElementById('freeship-text');
   const freeshipFillEl = document.getElementById('freeship-fill');
+  const cartCakeSubtotalEl = document.getElementById('cart-cake-subtotal');
+  const cartGiftSubtotalEl = document.getElementById('cart-gift-subtotal');
   const cartSubtotalEl = document.getElementById('cart-subtotal');
   const cartShipStatusEl = document.getElementById('cart-ship-status');
   const giftOptionSelect = document.getElementById('cart-gift-option');
@@ -322,7 +351,31 @@
   const builderTotalPriceEl = document.getElementById('builder-total-price');
   const builderConfirmBtn = document.getElementById('builder-confirm-btn');
 
+  const nameInput = document.getElementById('co-name');
+  const phoneInput = document.getElementById('co-phone');
+  const dateInput = document.getElementById('co-date');
+  const slotSelect = document.getElementById('co-slot');
+  const slotNoticeEl = document.getElementById('co-slot-notice');
+  const areaSelect = document.getElementById('co-area');
+  const addressInput = document.getElementById('co-address');
+  const noteLabelEl = document.getElementById('co-note-label');
+  const noteInput = document.getElementById('co-note');
+  const errorSummary = document.getElementById('checkout-error-summary');
+  const errorList = document.getElementById('checkout-error-list');
+  const confirmCodeEl = document.getElementById('confirm-order-code');
+  const confirmTextEl = document.getElementById('confirm-order-text');
+  const copyOrderBtn = document.getElementById('copy-order-btn');
+
   const formatVnd = (n) => `${n.toLocaleString('vi-VN')} đ`;
+
+  function normalizeVietnamese(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .trim();
+  }
 
   let toastTimer = 0;
   function showToast(msg) {
@@ -332,6 +385,82 @@
     toastTimer = setTimeout(() => {
       toastEl.hidden = true;
     }, 2400);
+  }
+
+  /* ---------- Vietnam Time & Slot Helpers (Asia/Ho_Chi_Minh, UTC+7) ---------- */
+  function getVietnamNow() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      const h = Number(map.hour) % 24;
+      const m = Number(map.minute);
+      return {
+        todayIso: `${map.year}-${map.month}-${map.day}`,
+        minutesOfDay: h * 60 + m,
+      };
+    } catch {
+      const d = new Date();
+      return {
+        todayIso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+        minutesOfDay: d.getHours() * 60 + d.getMinutes(),
+      };
+    }
+  }
+
+  function isSlotValidForDate(slotValue, dateStr) {
+    const rule = SLOT_RULES.find((r) => r.value === slotValue);
+    if (!rule) return false;
+    const { todayIso, minutesOfDay } = getVietnamNow();
+    if (!dateStr || dateStr < todayIso) return false;
+    if (dateStr > todayIso) return true;
+
+    if (rule.type === 'asap') {
+      return minutesOfDay + rule.leadMinutes <= rule.maxEndMinutes;
+    }
+    return minutesOfDay < rule.startMinutes && minutesOfDay + rule.leadMinutes <= rule.startMinutes;
+  }
+
+  function updateAvailableSlots() {
+    const { todayIso } = getVietnamNow();
+    dateInput.min = todayIso;
+    if (!dateInput.value) dateInput.value = todayIso;
+
+    const selectedDate = dateInput.value;
+    let firstValidValue = '';
+    let validCount = 0;
+
+    for (const opt of Array.from(slotSelect.options)) {
+      const valid = isSlotValidForDate(opt.value, selectedDate);
+      opt.disabled = !valid;
+      if (valid) {
+        validCount += 1;
+        if (!firstValidValue) firstValidValue = opt.value;
+      }
+    }
+
+    if (validCount === 0 && selectedDate === todayIso) {
+      slotNoticeEl.textContent = 'Hôm nay đã qua khung giờ nhận bánh trước 3–4 tiếng (trước 20:00). Vui lòng chọn từ ngày mai để bếp làm bánh mới.';
+      slotNoticeEl.hidden = false;
+    } else if (selectedDate === todayIso && validCount < SLOT_RULES.length) {
+      slotNoticeEl.textContent = 'Một số khung giờ hôm nay đã tạm khóa vì không đủ 3–4 tiếng chuẩn bị trước khi giao.';
+      slotNoticeEl.hidden = false;
+    } else {
+      slotNoticeEl.textContent = '';
+      slotNoticeEl.hidden = true;
+    }
+
+    const currentOpt = slotSelect.selectedOptions[0];
+    if (firstValidValue && (!currentOpt || currentOpt.disabled)) {
+      slotSelect.value = firstValidValue;
+    }
   }
 
   /* ---------- Pricing Helpers (Single Source of Truth) ---------- */
@@ -383,7 +512,7 @@
     let surchargeTotal = 0;
     for (const flavor of TART_FLAVORS) {
       const qty = Number(selections[flavor.id] || 0);
-      if (qty <= 0) continue;
+      if (qty <= 0 || !Number.isInteger(qty)) continue;
       const surchargePerCake = getFlavorSurcharge(flavor);
       totalPicked += qty;
       surchargeTotal += surchargePerCake * qty;
@@ -402,6 +531,148 @@
       .join(', ');
   }
 
+  /* ---------- localStorage Persistence (Safe Schema Validation) ---------- */
+  function savePersistedState() {
+    try {
+      const payload = {
+        version: 1,
+        cart: state.cart,
+        giftOption: state.giftOption,
+        area: state.area,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or disabled storage errors
+    }
+  }
+
+  function sanitizeCartItem(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const qty = Number(raw.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 99) return null;
+
+    if (raw.kind === 'single') {
+      const product = PRODUCT_BY_ID.get(raw.id);
+      if (!product || product.orderMode !== 'single') return null;
+      return {
+        kind: 'single',
+        key: `single::${product.id}`,
+        id: product.id,
+        flavorId: product.flavorId,
+        name: product.name,
+        unitPrice: product.unitPrice,
+        image: product.image,
+        qty,
+      };
+    }
+
+    if (raw.kind === 'box') {
+      const boxSize = Number(raw.boxSize);
+      const basePrice = TART_BOX_TIERS[boxSize];
+      if (!basePrice || !raw.selections || typeof raw.selections !== 'object') return null;
+      const details = buildCanonicalBoxDetails(raw.selections);
+      if (details.totalPicked !== boxSize || !details.signature) return null;
+      const product = PRODUCT_BY_ID.get(raw.id);
+      const safeImage = product ? product.image : 'assets/photos/box-6-open-tag.webp';
+      const safeId = product ? product.id : 'box-tart-6-open';
+      return {
+        kind: 'box',
+        key: `box::${boxSize}::${details.signature}`,
+        id: safeId,
+        name: `Hộp Quà ${boxSize} Bánh Mini Tart`,
+        boxSize,
+        basePrice,
+        surchargeTotal: details.surchargeTotal,
+        unitPrice: basePrice + details.surchargeTotal,
+        selections: Object.fromEntries(details.entries.map((e) => [e.flavor.id, e.qty])),
+        signature: details.signature,
+        image: safeImage,
+        qty,
+      };
+    }
+
+    if (raw.kind === 'fixed') {
+      const product = PRODUCT_BY_ID.get(raw.id);
+      if (!product || product.orderMode !== 'fixed') return null;
+      const matchedVar = product.variants.find((v) => v.label === raw.variantLabel);
+      if (!matchedVar) return null;
+      return {
+        kind: 'fixed',
+        key: `fixed::${product.id}::${matchedVar.label}`,
+        id: product.id,
+        name: product.name,
+        variantLabel: matchedVar.label,
+        unitPrice: matchedVar.price,
+        image: product.image,
+        qty,
+      };
+    }
+
+    return null;
+  }
+
+  function loadPersistedState() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) return;
+
+      if (typeof parsed.area === 'string' && VALID_AREAS.includes(parsed.area)) {
+        state.area = parsed.area;
+      }
+      if (typeof parsed.giftOption === 'string' && VALID_GIFT_OPTIONS.includes(parsed.giftOption)) {
+        state.giftOption = parsed.giftOption;
+      }
+      if (Array.isArray(parsed.cart)) {
+        const sanitized = [];
+        const byKey = new Map();
+        for (const item of parsed.cart) {
+          const clean = sanitizeCartItem(item);
+          if (!clean) continue;
+          const prev = byKey.get(clean.key);
+          if (prev) {
+            prev.qty += clean.qty;
+          } else {
+            byKey.set(clean.key, clean);
+            sanitized.push(clean);
+          }
+        }
+        state.cart = sanitized;
+      }
+    } catch {
+      // Ignore malformed/corrupted JSON and stay on safe defaults
+      state.cart = [];
+      state.area = DEFAULT_AREA;
+      state.giftOption = DEFAULT_GIFT_OPTION;
+    }
+  }
+
+  /* ---------- Two-Way Delivery Area & Gift Note Sync ---------- */
+  function syncDeliveryArea(area, persist = true) {
+    const safeArea = VALID_AREAS.includes(area) ? area : DEFAULT_AREA;
+    state.area = safeArea;
+    selectedAreaLabel.textContent = safeArea;
+    if (areaSelect.value !== safeArea) areaSelect.value = safeArea;
+
+    for (const btn of document.querySelectorAll('.area-option')) {
+      btn.classList.toggle('is-selected', btn.dataset.area === safeArea);
+    }
+    if (persist) savePersistedState();
+  }
+
+  function syncGiftNoteHints() {
+    const val = giftOptionSelect.value;
+    state.giftOption = VALID_GIFT_OPTIONS.includes(val) ? val : DEFAULT_GIFT_OPTION;
+    if (val === 'Thiệp viết tay (+5.000 đ)') {
+      noteLabelEl.textContent = 'Nội dung thiệp viết tay (+5.000 đ) & ghi chú giao hàng';
+      noteInput.placeholder = 'VD: Ghi thiệp Chúc mừng sinh nhật, giao cổng phụ...';
+    } else {
+      noteLabelEl.textContent = 'Nội dung tag chúc mừng (miễn phí) & ghi chú giao hàng';
+      noteInput.placeholder = 'VD: Chọn tag chúc mừng, ghi chú giao cổng trước...';
+    }
+  }
+
   /* ---------- Render #menu-board Flavor Chips from Single Source of Truth ---------- */
   function renderMenuBoardChips() {
     const ul = document.getElementById('menu-flavor-chips');
@@ -412,6 +683,76 @@
       return `<li${cls}>${f.name}${extra}</li>`;
     }).join('');
   }
+
+  /* ---------- Navbar Dropdown ARIA Synchronization ---------- */
+  const navDropdowns = Array.from(document.querySelectorAll('.nav-dropdown'));
+
+  function closeAllDropdowns(exceptDropdown = null) {
+    for (const dd of navDropdowns) {
+      if (dd === exceptDropdown) continue;
+      dd.classList.remove('is-open');
+      delete dd.dataset.pinned;
+      const btn = dd.querySelector('.nav-drop-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  for (const dd of navDropdowns) {
+    const btn = dd.querySelector('.nav-drop-btn');
+    if (!btn) continue;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = dd.classList.contains('is-open');
+      const isPinned = dd.dataset.pinned === '1';
+      if (!isOpen || !isPinned) {
+        closeAllDropdowns(dd);
+        dd.classList.add('is-open');
+        dd.dataset.pinned = '1';
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        dd.classList.remove('is-open');
+        delete dd.dataset.pinned;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    dd.addEventListener('mouseenter', () => {
+      closeAllDropdowns(dd);
+      dd.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+    });
+
+    dd.addEventListener('mouseleave', () => {
+      if (dd.dataset.pinned === '1') return;
+      dd.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+
+    dd.addEventListener('focusout', (e) => {
+      if (!e.relatedTarget || !dd.contains(e.relatedTarget)) {
+        dd.classList.remove('is-open');
+        delete dd.dataset.pinned;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    dd.querySelectorAll('.nav-drop-panel a').forEach((link) => {
+      link.addEventListener('click', () => {
+        closeAllDropdowns();
+      });
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('.nav-dropdown')) {
+      closeAllDropdowns();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllDropdowns();
+  });
 
   /* ---------- Hero Slideshow ---------- */
   const heroSlides = Array.from(document.querySelectorAll('.hero-slide'));
@@ -506,7 +847,7 @@
     signatureCarouselEl.scrollBy({ left: Math.max(280, signatureCarouselEl.clientWidth * 0.72), behavior: 'smooth' });
   });
 
-  /* ---------- Full Product Catalog ---------- */
+  /* ---------- Full Product Catalog (Accent-Insensitive Search) ---------- */
   function setCategory(cat) {
     state.category = cat || 'all';
     for (const t of catTabs) {
@@ -518,11 +859,13 @@
   }
 
   function getFilteredProducts() {
-    const q = state.search.trim().toLowerCase();
+    const q = normalizeVietnamese(state.search);
     const list = PRODUCTS.filter((p) => {
       const catOk = state.category === 'all' || p.category === state.category;
-      const qOk = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.categoryLabel.toLowerCase().includes(q);
-      return catOk && qOk;
+      if (!catOk) return false;
+      if (!q) return true;
+      const haystack = normalizeVietnamese(`${p.name} ${p.desc} ${p.categoryLabel}`);
+      return haystack.includes(q);
     });
 
     if (state.sort === 'price-asc') {
@@ -853,46 +1196,94 @@
     renderCart();
   }
 
+  function removeItemFromCart(key) {
+    const idx = state.cart.findIndex((i) => i.key === key);
+    if (idx === -1) return;
+    const removed = state.cart[idx];
+    state.cart.splice(idx, 1);
+    renderCart();
+    showToast(`Đã xóa ${removed.name} khỏi giỏ hàng`);
+  }
+
   function computeCartTotals() {
     const singleItems = state.cart.filter((i) => i.kind === 'single');
     const loosePricing = computeLooseSinglesPricing(singleItems);
     const otherItems = state.cart.filter((i) => i.kind !== 'single');
     const otherTotal = otherItems.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
-    const giftPrice = Number(giftOptionSelect.selectedOptions[0]?.dataset.price || 0);
-    const subtotal = state.cart.length > 0 ? loosePricing.finalTotal + otherTotal + giftPrice : 0;
-    return { singleItems, loosePricing, otherItems, giftPrice, subtotal };
+    const cakeSubtotal = state.cart.length > 0 ? loosePricing.finalTotal + otherTotal : 0;
+    const giftPrice = state.cart.length > 0 ? Number(giftOptionSelect.selectedOptions[0]?.dataset.price || 0) : 0;
+    const subtotal = state.cart.length > 0 ? cakeSubtotal + giftPrice : 0;
+    return { singleItems, loosePricing, otherItems, cakeSubtotal, giftPrice, subtotal };
+  }
+
+  function clearCheckoutErrors() {
+    errorSummary.hidden = true;
+    errorList.innerHTML = '';
+    for (const f of [nameInput, phoneInput, dateInput, slotSelect, addressInput]) {
+      setFieldError(f, '');
+    }
   }
 
   function renderCart() {
     const totalCount = state.cart.reduce((s, i) => s + i.qty, 0);
     cartCountEl.textContent = String(totalCount);
 
-    const { singleItems, loosePricing, otherItems, subtotal } = computeCartTotals();
+    // When cart transitions to 0 items, reset gift option and clear stale validation errors
+    if (state.cart.length === 0) {
+      if (giftOptionSelect.value !== DEFAULT_GIFT_OPTION) {
+        giftOptionSelect.value = DEFAULT_GIFT_OPTION;
+      }
+      syncGiftNoteHints();
+      clearCheckoutErrors();
+    }
 
-    const pct = Math.min(100, Math.round((subtotal / 600000) * 100));
+    const { singleItems, loosePricing, otherItems, cakeSubtotal, giftPrice, subtotal } = computeCartTotals();
+
+    // Calculate 600k freeship progress based strictly on cakeSubtotal (excluding optional 5k gift card)
+    const pct = Math.min(100, Math.round((cakeSubtotal / FREESHIP_THRESHOLD) * 100));
     freeshipFillEl.style.width = `${pct}%`;
-    if (subtotal === 0) {
+    if (cakeSubtotal === 0) {
       freeshipTextEl.textContent = 'Thêm bánh để đạt 600.000 đ nhận Freeship tối đa 40.000 đ (trong 13km).';
       cartShipStatusEl.textContent = 'Tính theo app';
-    } else if (subtotal >= 600000) {
+    } else if (cakeSubtotal >= FREESHIP_THRESHOLD) {
       freeshipTextEl.textContent = 'Đơn của bạn đã đạt Freeship tối đa 40.000 đ trong bán kính 13km từ Quận 11!';
       cartShipStatusEl.textContent = 'Hỗ trợ tối đa 40k';
     } else {
-      freeshipTextEl.textContent = `Thêm ${formatVnd(600000 - subtotal)} để nhận Freeship tối đa 40.000 đ.`;
+      freeshipTextEl.textContent = `Thêm ${formatVnd(FREESHIP_THRESHOLD - cakeSubtotal)} tiền bánh để nhận Freeship tối đa 40.000 đ.`;
       cartShipStatusEl.textContent = 'Tính theo app';
     }
 
+    cartCakeSubtotalEl.textContent = formatVnd(cakeSubtotal);
+    cartGiftSubtotalEl.textContent = formatVnd(giftPrice);
     cartSubtotalEl.textContent = formatVnd(subtotal);
     cartItemsEl.innerHTML = '';
 
+    savePersistedState();
+
     if (state.cart.length === 0) {
-      cartEmptyEl.hidden = false;
+      cartEmptyEl.hidden = !checkoutConfirm.hidden;
       checkoutForm.hidden = true;
       return;
     }
 
     cartEmptyEl.hidden = true;
     if (checkoutConfirm.hidden) checkoutForm.hidden = false;
+
+    const createControlsHtml = (itemName) => `
+      <div class="cart-controls-col">
+        <div class="qty-controls">
+          <button class="qty-btn" type="button" data-op="dec" aria-label="Giảm số lượng ${itemName}">-</button>
+          <span class="qty-val"></span>
+          <button class="qty-btn" type="button" data-op="inc" aria-label="Tăng số lượng ${itemName}">+</button>
+        </div>
+        <button class="cart-remove-btn" type="button" data-op="remove" aria-label="Xóa ${itemName} khỏi giỏ hàng">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+          </svg>
+          <span>Xóa</span>
+        </button>
+      </div>
+    `;
 
     // 1. Render loose singles pricing summary banner + loose single items separately from custom boxes
     if (singleItems.length > 0) {
@@ -933,14 +1324,12 @@
             <span>${noteText}</span>
             <div class="cart-item-price">${formatVnd(item.unitPrice * item.qty)}</div>
           </div>
-          <div class="qty-controls">
-            <button class="qty-btn" type="button" data-op="dec" aria-label="Giảm số lượng ${item.name}">-</button>
-            <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn" type="button" data-op="inc" aria-label="Tăng số lượng ${item.name}">+</button>
-          </div>
+          ${createControlsHtml(item.name)}
         `;
+        row.querySelector('.qty-val').textContent = String(item.qty);
         row.querySelector('[data-op="dec"]').addEventListener('click', () => updateQty(item.key, -1));
         row.querySelector('[data-op="inc"]').addEventListener('click', () => updateQty(item.key, 1));
+        row.querySelector('[data-op="remove"]').addEventListener('click', () => removeItemFromCart(item.key));
         cartItemsEl.appendChild(row);
       }
     }
@@ -968,11 +1357,7 @@
               <button class="cart-edit-btn" type="button">Sửa vị</button>
             </div>
           </div>
-          <div class="qty-controls">
-            <button class="qty-btn" type="button" data-op="dec" aria-label="Giảm số lượng ${item.name}">-</button>
-            <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn" type="button" data-op="inc" aria-label="Tăng số lượng ${item.name}">+</button>
-          </div>
+          ${createControlsHtml(item.name)}
         `;
         row.querySelector('.cart-edit-btn').addEventListener('click', () => openBoxBuilderForEdit(item.key));
       } else {
@@ -983,16 +1368,14 @@
             <span>${item.variantLabel}</span>
             <div class="cart-item-price">${formatVnd(item.unitPrice * item.qty)}</div>
           </div>
-          <div class="qty-controls">
-            <button class="qty-btn" type="button" data-op="dec" aria-label="Giảm số lượng ${item.name}">-</button>
-            <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn" type="button" data-op="inc" aria-label="Tăng số lượng ${item.name}">+</button>
-          </div>
+          ${createControlsHtml(item.name)}
         `;
       }
 
+      row.querySelector('.qty-val').textContent = String(item.qty);
       row.querySelector('[data-op="dec"]').addEventListener('click', () => updateQty(item.key, -1));
       row.querySelector('[data-op="inc"]').addEventListener('click', () => updateQty(item.key, 1));
+      row.querySelector('[data-op="remove"]').addEventListener('click', () => removeItemFromCart(item.key));
       cartItemsEl.appendChild(row);
     }
   }
@@ -1055,6 +1438,7 @@
   }
 
   const openCartDrawer = () => {
+    updateAvailableSlots();
     if (state.cart.length > 0) checkoutConfirm.hidden = true;
     renderCart();
     openModal(cartDialog);
@@ -1083,38 +1467,29 @@
 
   for (const btn of document.querySelectorAll('.area-option')) {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.area-option').forEach((b) => b.classList.remove('is-selected'));
-      btn.classList.add('is-selected');
-      const chosen = btn.dataset.area || 'Quận 11, TP.HCM';
-      selectedAreaLabel.textContent = chosen;
+      const chosen = btn.dataset.area || DEFAULT_AREA;
+      syncDeliveryArea(chosen, true);
       areaDialog.close();
       showToast(`Đã chọn khu vực: ${chosen}`);
     });
   }
 
-  giftOptionSelect.addEventListener('change', renderCart);
+  areaSelect.addEventListener('change', () => {
+    syncDeliveryArea(areaSelect.value, true);
+  });
+
+  giftOptionSelect.addEventListener('change', () => {
+    syncGiftNoteHints();
+    renderCart();
+  });
 
   /* ---------- Accessible Checkout Validation & Detailed Confirmation ---------- */
-  const nameInput = document.getElementById('co-name');
-  const phoneInput = document.getElementById('co-phone');
-  const dateInput = document.getElementById('co-date');
-  const addressInput = document.getElementById('co-address');
-  const errorSummary = document.getElementById('checkout-error-summary');
-  const errorList = document.getElementById('checkout-error-list');
-  const confirmCodeEl = document.getElementById('confirm-order-code');
-  const confirmTextEl = document.getElementById('confirm-order-text');
-
-  function getTodayIso() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-
   function resetDateMin() {
-    const iso = getTodayIso();
-    dateInput.min = iso;
-    if (!dateInput.value) dateInput.value = iso;
+    const { todayIso } = getVietnamNow();
+    dateInput.min = todayIso;
+    if (!dateInput.value) dateInput.value = todayIso;
+    updateAvailableSlots();
   }
-  resetDateMin();
 
   function setFieldError(el, msg) {
     const errEl = document.getElementById(`${el.id}-error`);
@@ -1130,19 +1505,30 @@
     }
   }
 
+  function isValidVietnamPhone(raw) {
+    const clean = String(raw || '').replace(/[\s.-]/g, '');
+    return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(clean) || /^(0|\+84)2\d{9}$/.test(clean);
+  }
+
   function validateField(el) {
     const val = el.value.trim();
+    const { todayIso } = getVietnamNow();
+
     if (el === nameInput) {
       if (!val) return 'Vui lòng nhập họ và tên.';
       if (val.length < 2) return 'Họ và tên cần tối thiểu 2 ký tự.';
     } else if (el === phoneInput) {
       if (!val) return 'Vui lòng nhập số điện thoại.';
-      if (!/^(\+84|0)\d{8,10}$/.test(val.replace(/[\s.-]/g, ''))) {
-        return 'Số điện thoại không hợp lệ (ví dụ: 093 599 81 73).';
+      if (!isValidVietnamPhone(val)) {
+        return 'Số điện thoại không hợp lệ (nhập 10 số di động hoặc số bàn 02x hợp lệ).';
       }
     } else if (el === dateInput) {
       if (!val) return 'Vui lòng chọn ngày nhận bánh.';
-      if (val < getTodayIso()) return 'Ngày nhận bánh không thể ở quá khứ.';
+      if (val < todayIso) return 'Ngày nhận bánh không thể ở quá khứ.';
+    } else if (el === slotSelect) {
+      if (!isSlotValidForDate(slotSelect.value, dateInput.value)) {
+        return 'Khung giờ đã qua hoặc không đủ 3–4 tiếng chuẩn bị. Vui lòng chọn khung giờ khác hoặc đổi sang ngày mai.';
+      }
     } else if (el === addressInput) {
       if (!val) return 'Vui lòng nhập địa chỉ giao tại TP.HCM.';
       if (val.length < 6) return 'Địa chỉ cần chi tiết hơn để tính bán kính 13km.';
@@ -1150,7 +1536,18 @@
     return '';
   }
 
-  const reqFields = [nameInput, phoneInput, dateInput, addressInput];
+  const reqFields = [nameInput, phoneInput, dateInput, slotSelect, addressInput];
+
+  dateInput.addEventListener('change', () => {
+    updateAvailableSlots();
+    setFieldError(dateInput, validateField(dateInput));
+    setFieldError(slotSelect, validateField(slotSelect));
+  });
+
+  slotSelect.addEventListener('change', () => {
+    setFieldError(slotSelect, validateField(slotSelect));
+  });
+
   for (const field of reqFields) {
     field.addEventListener('blur', () => setFieldError(field, validateField(field)));
     field.addEventListener('input', () => {
@@ -1198,6 +1595,8 @@
 
   checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    updateAvailableSlots();
+
     const errs = [];
     for (const f of reqFields) {
       const m = validateField(f);
@@ -1223,32 +1622,87 @@
       return;
     }
 
-    errorSummary.hidden = true;
+    clearCheckoutErrors();
     const fd = new FormData(checkoutForm);
     const itemsSummary = buildOrderItemsSummary();
+    const chosenArea = String(fd.get('area') || state.area).trim();
+    const streetAddress = String(fd.get('address')).trim();
     const note = String(fd.get('note') || '').trim();
     const noteSentence = note ? ` Ghi chú/Lời chúc: "${note}".` : '';
     const code = `#ENN-${Math.floor(1000 + Math.random() * 9000)}`;
 
     confirmCodeEl.textContent = `Mã đơn đặt trước ${code}`;
     confirmTextEl.textContent =
-      `Cảm ơn ${String(fd.get('name')).trim()} (${String(fd.get('phone')).trim()}). Đơn gồm: ${itemsSummary} • ${String(fd.get('giftOption'))} • giao ngày ${fd.get('date')} khung ${fd.get('slot')} tại ${String(fd.get('address')).trim()}.${noteSentence} Tạm tính: ${cartSubtotalEl.textContent}.`;
+      `Cảm ơn ${String(fd.get('name')).trim()} (${String(fd.get('phone')).trim()}). Đơn gồm: ${itemsSummary} • ${String(fd.get('giftOption'))} • giao ngày ${fd.get('date')} khung ${fd.get('slot')} tại ${streetAddress} (${chosenArea}).${noteSentence} Tạm tính bánh & thiệp: ${cartSubtotalEl.textContent} (chưa gồm phí ship theo app).`;
 
     state.cart = [];
-    renderCart();
     checkoutForm.hidden = true;
     checkoutConfirm.hidden = false;
+    renderCart();
     checkoutConfirm.focus();
   });
 
+  /* ---------- Copy Order Confirmation Text ---------- */
+  let copyTimer = 0;
+  async function copyOrderSummary() {
+    const text = `${confirmCodeEl.textContent}\n${confirmTextEl.textContent}`.trim();
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+      ta.remove();
+    }
+    if (copied) {
+      copyOrderBtn.textContent = 'Đã sao chép';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyOrderBtn.textContent = 'Sao chép nội dung đơn';
+      }, 2000);
+      showToast('Đã sao chép nội dung đơn đặt bánh');
+    } else {
+      showToast('Không thể tự động sao chép, vui lòng bôi đen nội dung đơn.');
+    }
+  }
+
+  copyOrderBtn.addEventListener('click', copyOrderSummary);
+
   document.getElementById('new-order-btn').addEventListener('click', () => {
+    state.cart = [];
     checkoutConfirm.hidden = true;
     checkoutForm.reset();
+    giftOptionSelect.value = DEFAULT_GIFT_OPTION;
+    syncGiftNoteHints();
+    syncDeliveryArea(state.area, true);
     resetDateMin();
+    clearCheckoutErrors();
     renderCart();
     cartDialog.close();
   });
 
+  /* ---------- Initialization ---------- */
+  loadPersistedState();
+  giftOptionSelect.value = state.giftOption;
+  syncGiftNoteHints();
+  syncDeliveryArea(state.area, false);
+  resetDateMin();
   renderMenuBoardChips();
   renderSignatureCarousel();
   renderProducts();
