@@ -420,8 +420,8 @@
           <p class="menu-board-sub">Bạn có thể chọn mix vị tùy thích trong mỗi hộp 2, 4, 6 hoặc 9 bánh (hoặc Set Su Mix 6, 9, 12 bánh).</p>
 
           <div class="menu-panel">
-            <h3>15 vị Mini Tart 8cm &amp; 4 vị Giáng Sinh</h3>
-            <ul class="flavor-chips">
+            <h3>15 vị Mini Tart 8cm (54.000 đ) &amp; 4 vị Giáng Sinh (58.000 đ)</h3>
+            <ul id="menu-flavor-chips" class="flavor-chips">
               <li class="is-star">Yogurt Lựu &amp; Trà Xanh</li>
               <li class="is-star">Trà Xanh - Phúc Bồn Tử</li>
               <li class="is-star">Dừa - Khoai Môn</li>
@@ -437,12 +437,12 @@
               <li>Bắp Ngọt</li>
               <li>Trà Đen - Táo</li>
               <li>Flan Nướng</li>
-              <li class="is-xmas">Choco - Caramel (Noel)</li>
-              <li class="is-xmas">Matcha - Dâu (Noel)</li>
-              <li class="is-xmas">Lựu - Socola Trắng (Noel)</li>
-              <li class="is-xmas">Chanh - Kem Bơ Cam (Noel)</li>
+              <li class="is-xmas">Choco - Caramel (Noel) +4k</li>
+              <li class="is-xmas">Matcha - Dâu (Noel) +4k</li>
+              <li class="is-xmas">Lựu - Socola Trắng (Noel) +4k</li>
+              <li class="is-xmas">Chanh - Kem Bơ Cam (Noel) +4k</li>
             </ul>
-            <p class="legend-note">Các vị viền đỏ rượu vang là nhóm bán chạy nhất tại Énn Sweet Cake.</p>
+            <p class="legend-note">Các vị viền đỏ rượu vang là nhóm bán chạy nhất. Các vị Giáng Sinh phụ thu +4.000 đ/bánh so với vị tiêu chuẩn.</p>
           </div>
 
           <div class="menu-panel">
@@ -764,8 +764,8 @@
         </div>
 
         <div class="form-row">
-          <label for="co-note">Ghi chú vị bánh / lời chúc viết thiệp</label>
-          <input id="co-note" name="note" type="text" placeholder="VD: Mix vị ít ngọt, ghi thiệp Chúc mừng sinh nhật...">
+          <label for="co-note">Lời chúc viết thiệp / ghi chú giao hàng</label>
+          <input id="co-note" name="note" type="text" placeholder="VD: Ghi thiệp Chúc mừng sinh nhật, giao cổng phụ...">
         </div>
 
         <div class="cart-totals">
@@ -791,6 +791,39 @@
           <a class="btn-outline-burgundy" href="https://www.facebook.com/profile.php?id=100063568509944" target="_blank" rel="noopener noreferrer">Nhắn Facebook Énn</a>
           <button id="new-order-btn" class="btn-burgundy" type="button">Đặt thêm đơn mới</button>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Custom Box Builder Modal -->
+  <dialog id="box-builder-dialog" class="builder-dialog" aria-labelledby="builder-dialog-title">
+    <div class="builder-shell">
+      <div class="drawer-head builder-head">
+        <div>
+          <h2 id="builder-dialog-title">Tự chọn vị vào hộp bánh</h2>
+          <p id="builder-dialog-sub">Chọn đủ số bánh theo quy cách hộp — có thể chọn trùng vị yêu thích.</p>
+        </div>
+        <button id="close-builder-btn" class="icon-close-btn" type="button" aria-label="Đóng bảng chọn vị bánh">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="builder-status-bar">
+        <div class="builder-status-left">
+          <span id="builder-counter" class="builder-counter">Đã chọn 0/6 bánh</span>
+          <span id="builder-surcharge-note" class="builder-surcharge-note" hidden></span>
+        </div>
+        <button id="builder-reset-btn" class="text-link-btn builder-reset-btn" type="button">Chọn lại</button>
+      </div>
+
+      <div id="builder-flavor-list" class="builder-flavor-list" role="region" aria-label="Danh sách 19 vị Mini Tart"></div>
+
+      <div class="builder-footer">
+        <div class="builder-price-summary">
+          <span>Tổng tiền hộp</span>
+          <strong id="builder-total-price">0 đ</strong>
+        </div>
+        <button id="builder-confirm-btn" class="btn-burgundy btn-full" type="button" disabled>Chọn thêm 6 bánh nữa</button>
       </div>
     </div>
   </dialog>

@@ -1128,10 +1128,19 @@ a {
 }
 
 .product-foot {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.product-unit-note {
+  margin-top: auto;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
 }
 
 .product-price {
@@ -1945,6 +1954,286 @@ a {
 .sheet-shell img {
   width: 100%;
   border-radius: 10px;
+}
+
+/* ---------- Loose-Single Tier Banner & Box Breakdown in Cart ---------- */
+.loose-tier-banner {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(107, 0, 29, 0.2);
+  background: #fdf9f4;
+  display: grid;
+  gap: 4px;
+}
+
+.loose-tier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.loose-tier-head strong {
+  font-size: 12.5px;
+  color: var(--burgundy);
+}
+
+.loose-tier-save {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--burgundy);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.loose-tier-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.cart-item-breakdown {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--cream-section);
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.cart-item-actions {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cart-edit-btn {
+  border: 1px solid rgba(107, 0, 29, 0.35);
+  background: var(--white);
+  color: var(--burgundy);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cart-edit-btn:hover {
+  background: var(--cream);
+}
+
+/* ---------- Custom Box Builder Modal ---------- */
+.builder-dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: min(88vh, 760px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-dialog);
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 20px 44px rgba(24, 3, 9, 0.28);
+  overflow: hidden;
+}
+
+.builder-dialog::backdrop {
+  background: rgba(14, 4, 7, 0.58);
+}
+
+.builder-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88vh, 760px);
+}
+
+.builder-head {
+  padding: 18px 20px 14px;
+  margin: 0;
+}
+
+.builder-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--cream-section);
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-status-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.builder-counter {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--burgundy);
+}
+
+.builder-surcharge-note {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #edf7f0;
+  color: #1c5334;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.builder-reset-btn {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.builder-reset-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.builder-flavor-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.builder-flavor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.builder-flavor-row.is-chosen {
+  border-color: var(--burgundy);
+  background: #fdf9f4;
+}
+
+.builder-flavor-info {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.builder-flavor-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.builder-flavor-name-row strong {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.flavor-tag {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.flavor-tag--star {
+  background: var(--cream);
+  color: var(--burgundy);
+}
+
+.flavor-tag--noel {
+  background: #edf7f0;
+  color: #1c5334;
+}
+
+.builder-flavor-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.builder-flavor-meta .surcharge-pill {
+  font-weight: 700;
+  color: var(--burgundy);
+}
+
+.builder-qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.builder-qty-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--cream-section);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.builder-qty-btn:hover:not(:disabled) {
+  border-color: var(--burgundy);
+  background: var(--cream);
+  color: var(--burgundy);
+}
+
+.builder-qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.builder-qty-val {
+  min-width: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.builder-footer {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+  display: grid;
+  gap: 10px;
+}
+
+.builder-price-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.builder-price-summary strong {
+  font-size: 17px;
+  color: var(--burgundy);
+}
+
+.builder-footer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* ---------- Responsive Breakpoints ---------- */
