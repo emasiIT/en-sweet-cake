@@ -18,7 +18,7 @@
   const DEFAULT_GIFT_OPTION = 'Tag chúc mừng miễn phí';
   const VALID_GIFT_OPTIONS = [
     'Tag chúc mừng miễn phí',
-    'Thiệp viết tay (+5.000 đ)',
+    'Thiệp viết tay (+5,000 đ)',
   ];
 
   const SLOT_RULES = [
@@ -124,7 +124,10 @@
   const confirmTextEl = document.getElementById('confirm-order-text');
   const copyOrderBtn = document.getElementById('copy-order-btn');
 
-  const formatVnd = (n) => `${n.toLocaleString('vi-VN')} đ`;
+  const formatVnd = (n) => {
+    const rounded = Math.round(Number(n || 0));
+    return `${rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')} đ`;
+  };
 
   function normalizeVietnamese(str) {
     return String(str || '')
@@ -352,7 +355,9 @@
     if (raw.kind === 'fixed') {
       const product = PRODUCT_BY_ID.get(raw.id);
       if (!product || product.orderMode !== 'fixed') return null;
-      const matchedVar = product.variants.find((v) => v.label === raw.variantLabel);
+      const matchedVar = product.variants.find(
+        (v) => v.label === raw.variantLabel || v.label.replace(/,/g, '.') === raw.variantLabel,
+      );
       if (!matchedVar) return null;
       return {
         kind: 'fixed',
@@ -379,8 +384,13 @@
       if (typeof parsed.area === 'string' && VALID_AREAS.includes(parsed.area)) {
         state.area = parsed.area;
       }
-      if (typeof parsed.giftOption === 'string' && VALID_GIFT_OPTIONS.includes(parsed.giftOption)) {
-        state.giftOption = parsed.giftOption;
+      if (typeof parsed.giftOption === 'string') {
+        const normalizedGift = parsed.giftOption === 'Thiệp viết tay (+5.000 đ)'
+          ? 'Thiệp viết tay (+5,000 đ)'
+          : parsed.giftOption;
+        if (VALID_GIFT_OPTIONS.includes(normalizedGift)) {
+          state.giftOption = normalizedGift;
+        }
       }
       if (Array.isArray(parsed.cart)) {
         const sanitized = [];
@@ -422,8 +432,8 @@
   function syncGiftNoteHints() {
     const val = giftOptionSelect.value;
     state.giftOption = VALID_GIFT_OPTIONS.includes(val) ? val : DEFAULT_GIFT_OPTION;
-    if (val === 'Thiệp viết tay (+5.000 đ)') {
-      noteLabelEl.textContent = 'Nội dung thiệp viết tay (+5.000 đ) & ghi chú giao hàng';
+    if (val === 'Thiệp viết tay (+5,000 đ)') {
+      noteLabelEl.textContent = 'Nội dung thiệp viết tay (+5,000 đ) & ghi chú giao hàng';
       noteInput.placeholder = 'VD: Ghi thiệp Chúc mừng sinh nhật, giao cổng phụ...';
     } else {
       noteLabelEl.textContent = 'Nội dung tag chúc mừng (miễn phí) & ghi chú giao hàng';
@@ -1006,13 +1016,13 @@
     const pct = Math.min(100, Math.round((cakeSubtotal / FREESHIP_THRESHOLD) * 100));
     freeshipFillEl.style.width = `${pct}%`;
     if (cakeSubtotal === 0) {
-      freeshipTextEl.textContent = 'Thêm bánh để đạt 600.000 đ nhận Freeship tối đa 40.000 đ (trong 13km).';
+      freeshipTextEl.textContent = 'Thêm bánh để đạt 600,000 đ nhận Freeship tối đa 40,000 đ (trong 13km).';
       cartShipStatusEl.textContent = 'Tính theo app';
     } else if (cakeSubtotal >= FREESHIP_THRESHOLD) {
-      freeshipTextEl.textContent = 'Đơn của bạn đã đạt Freeship tối đa 40.000 đ trong bán kính 13km từ Quận 11!';
+      freeshipTextEl.textContent = 'Đơn của bạn đã đạt Freeship tối đa 40,000 đ trong bán kính 13km từ Quận 11!';
       cartShipStatusEl.textContent = 'Hỗ trợ tối đa 40k';
     } else {
-      freeshipTextEl.textContent = `Thêm ${formatVnd(FREESHIP_THRESHOLD - cakeSubtotal)} tiền bánh để nhận Freeship tối đa 40.000 đ.`;
+      freeshipTextEl.textContent = `Thêm ${formatVnd(FREESHIP_THRESHOLD - cakeSubtotal)} tiền bánh để nhận Freeship tối đa 40,000 đ.`;
       cartShipStatusEl.textContent = 'Tính theo app';
     }
 
@@ -1068,7 +1078,7 @@
           <div class="loose-tier-head">
             <strong>Bánh Tart chọn lẻ (${loosePricing.count} bánh): ${formatVnd(loosePricing.finalTotal)}</strong>
           </div>
-          <p class="loose-tier-desc">Thêm 1 bánh Tart lẻ nữa để tự động áp dụng giá Hộp 2 Bánh (105.000 đ).</p>
+          <p class="loose-tier-desc">Thêm 1 bánh Tart lẻ nữa để tự động áp dụng giá Hộp 2 Bánh (${formatVnd(TART_BOX_TIERS[2] || 105000)}).</p>
         `;
       }
       cartItemsEl.appendChild(banner);

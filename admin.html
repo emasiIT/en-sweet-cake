@@ -11,7 +11,53 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <header class="admin-header">
+  <!-- Admin Login Gate -->
+  <section id="admin-login-screen" class="login-screen" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-mark brand-mark--lg">
+          <img src="assets/photos/logo-tart.webp" alt="Logo Énn Sweet Cake" width="48" height="48">
+        </span>
+        <div class="brand-text">
+          <strong>Énn Sweet Cake</strong>
+          <small>CỔNG QUẢN TRỊ BẾP BÁNH</small>
+        </div>
+      </div>
+
+      <h1 id="login-title">Đăng nhập tài khoản Admin</h1>
+      <p class="login-sub">Khu vực dành riêng cho quản lý tiệm bánh để xem đơn đặt trước, chỉnh sửa giá bánh và bảng vị.</p>
+
+      <div id="login-error" class="login-error" role="alert" hidden></div>
+
+      <form id="admin-login-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="login-username">Tên đăng nhập</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" required placeholder="Nhập tên đăng nhập">
+        </div>
+
+        <div class="field">
+          <label for="login-password">Mật khẩu</label>
+          <div class="password-wrap">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu quản trị">
+            <button id="toggle-login-pass" class="pass-eye-btn" type="button" aria-label="Hiện mật khẩu">Hiện</button>
+          </div>
+        </div>
+
+        <label class="chk-inline">
+          <input id="login-remember" type="checkbox">
+          <span>Ghi nhớ đăng nhập trên thiết bị này (7 ngày)</span>
+        </label>
+
+        <button id="login-submit-btn" class="btn-primary btn-full" type="submit">Đăng nhập quản trị</button>
+      </form>
+
+      <div class="login-foot">
+        <a class="text-link" href="index.html">← Quay lại trang bán hàng</a>
+      </div>
+    </div>
+  </section>
+
+  <header id="admin-header" class="admin-header" hidden>
     <div class="container admin-header-inner">
       <a class="admin-brand" href="index.html" aria-label="Về trang bán hàng Énn Sweet Cake">
         <span class="brand-mark">
@@ -36,12 +82,15 @@
       </nav>
 
       <div class="admin-header-actions">
+        <span id="admin-user-pill" class="user-pill">Admin</span>
+        <button id="open-account-btn" class="btn-outline" type="button">Đổi mật khẩu</button>
         <a class="btn-outline" href="index.html">← Trang bán hàng</a>
+        <button id="admin-logout-btn" class="btn-danger-ghost" type="button">Đăng xuất</button>
       </div>
     </div>
   </header>
 
-  <main class="container admin-main">
+  <main id="admin-main" class="container admin-main" hidden>
     <!-- KPI Overview Strip -->
     <section class="kpi-grid" aria-label="Tổng quan hoạt động tiệm bánh">
       <article class="kpi-card">
@@ -52,7 +101,7 @@
       <article class="kpi-card">
         <span>Doanh thu tạm tính</span>
         <strong id="kpi-revenue">0 đ</strong>
-        <small id="kpi-freeship-count">0 đơn đạt Freeship 600k</small>
+        <small id="kpi-freeship-count">0 đơn đạt Freeship 600,000 đ</small>
       </article>
       <article class="kpi-card">
         <span>Sản phẩm mở bán</span>
@@ -297,7 +346,7 @@
             <label for="mo-gift">Tag / Thiệp</label>
             <select id="mo-gift">
               <option value="Tag chúc mừng miễn phí" data-price="0">Tag chúc mừng miễn phí (0 đ)</option>
-              <option value="Thiệp viết tay (+5.000 đ)" data-price="5000">Thiệp viết tay (+5.000 đ)</option>
+              <option value="Thiệp viết tay (+5,000 đ)" data-price="5000">Thiệp viết tay (+5,000 đ)</option>
             </select>
           </div>
         </div>
@@ -375,7 +424,7 @@
 
         <div id="pf-fixed-wrap" class="field" hidden>
           <label for="pf-variants">Quy cách &amp; giá (mỗi dòng: <code>Tên quy cách | Giá</code>)</label>
-          <textarea id="pf-variants" rows="3" placeholder="Hộp 6 bánh (90.000 đ) | 90000&#10;Hộp 9 bánh (135.000 đ) | 135000"></textarea>
+          <textarea id="pf-variants" rows="3" placeholder="Hộp 6 bánh (90,000 đ) | 90000&#10;Hộp 9 bánh (135,000 đ) | 135000"></textarea>
         </div>
 
         <div class="form-row-2">
@@ -401,6 +450,52 @@
       <div class="dialog-foot">
         <button id="cancel-product-form-btn" class="btn-outline" type="button">Hủy</button>
         <button class="btn-primary" type="submit">Lưu thông tin bánh</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Account & Password Settings Modal -->
+  <dialog id="account-dialog" class="admin-dialog" aria-labelledby="account-dialog-title">
+    <form id="account-form" class="dialog-shell" novalidate>
+      <div class="dialog-head">
+        <div>
+          <h2 id="account-dialog-title">Tài khoản &amp; Bảo mật Admin</h2>
+          <p>Thay đổi tên đăng nhập hoặc mật khẩu quản trị riêng cho thiết bị bếp bánh.</p>
+        </div>
+        <button id="close-account-btn" class="icon-close-btn" type="button" aria-label="Đóng cài đặt tài khoản">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body form-stack">
+        <div id="account-error" class="login-error" role="alert" hidden></div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="acc-username">Tên đăng nhập *</label>
+            <input id="acc-username" type="text" required autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="acc-display-name">Tên hiển thị</label>
+            <input id="acc-display-name" type="text" placeholder="Quản trị viên Énn">
+          </div>
+        </div>
+        <div class="field">
+          <label for="acc-current-pass">Mật khẩu hiện tại *</label>
+          <input id="acc-current-pass" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu đang dùng để xác nhận">
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="acc-new-pass">Mật khẩu mới (bỏ trống nếu giữ nguyên)</label>
+            <input id="acc-new-pass" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
+          </div>
+          <div class="field">
+            <label for="acc-confirm-pass">Xác nhận mật khẩu mới</label>
+            <input id="acc-confirm-pass" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới">
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button id="cancel-account-btn" class="btn-outline" type="button">Hủy</button>
+        <button class="btn-primary" type="submit">Cập nhật tài khoản</button>
       </div>
     </form>
   </dialog>

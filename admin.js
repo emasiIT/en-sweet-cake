@@ -14,6 +14,30 @@
     activeOrderId: null,
   };
 
+  const loginScreen = document.getElementById('admin-login-screen');
+  const loginForm = document.getElementById('admin-login-form');
+  const loginUsername = document.getElementById('login-username');
+  const loginPassword = document.getElementById('login-password');
+  const toggleLoginPassBtn = document.getElementById('toggle-login-pass');
+  const loginRemember = document.getElementById('login-remember');
+  const loginErrorEl = document.getElementById('login-error');
+  const loginSubmitBtn = document.getElementById('login-submit-btn');
+
+  const adminHeader = document.getElementById('admin-header');
+  const adminMain = document.getElementById('admin-main');
+  const adminUserPill = document.getElementById('admin-user-pill');
+  const openAccountBtn = document.getElementById('open-account-btn');
+  const logoutBtn = document.getElementById('admin-logout-btn');
+
+  const accountDialog = document.getElementById('account-dialog');
+  const accountForm = document.getElementById('account-form');
+  const accountErrorEl = document.getElementById('account-error');
+  const accUsername = document.getElementById('acc-username');
+  const accDisplayName = document.getElementById('acc-display-name');
+  const accCurrentPass = document.getElementById('acc-current-pass');
+  const accNewPass = document.getElementById('acc-new-pass');
+  const accConfirmPass = document.getElementById('acc-confirm-pass');
+
   // DOM References
   const tabBtns = Array.from(document.querySelectorAll('.admin-tab'));
   const panels = {
@@ -124,7 +148,7 @@
     kpiOrdersTotal.textContent = String(orders.length);
     kpiOrdersPending.textContent = `${pendingCount} đơn chờ xác nhận`;
     kpiRevenue.textContent = Store.formatVnd(revenue);
-    kpiFreeshipCount.textContent = `${freeshipCount} đơn đạt Freeship 600k`;
+    kpiFreeshipCount.textContent = `${freeshipCount} đơn đạt Freeship 600,000 đ`;
     kpiProductsActive.textContent = `${inStockProds} / ${prods.length}`;
     kpiProductsOut.textContent = `${prods.length - inStockProds} sản phẩm tạm hết`;
     kpiFlavorsActive.textContent = `${availFlavors} / ${flavors.length}`;
@@ -260,7 +284,7 @@
         <div><strong>Tag / Thiệp:</strong> ${escapeHtml(ord.giftOption)}</div>
         <div><strong>Lời chúc khách ghi:</strong> ${escapeHtml(ord.note || '(Không có)')}</div>
         <div><strong>Tiền bánh:</strong> ${Store.formatVnd(ord.cakeSubtotal)} • <strong>Thiệp:</strong> ${Store.formatVnd(ord.giftPrice)} • <strong>Tổng tạm tính:</strong> ${Store.formatVnd(ord.subtotal)}</div>
-        <div><strong>Ship:</strong> ${ord.freeshipEligible ? 'Hỗ trợ Freeship tới 40.000 đ (đơn >= 600k)' : 'Khách trả theo app giao hàng'}</div>
+        <div><strong>Ship:</strong> ${ord.freeshipEligible ? 'Hỗ trợ Freeship tới 40,000 đ (đơn >= 600,000 đ)' : 'Khách trả theo app giao hàng'}</div>
       </div>
       <div class="field">
         <label for="detail-kitchen-note">Ghi chú nội bộ bếp / tài xế</label>
@@ -550,7 +574,7 @@
           return { label: lbl, price: Math.max(1000, Math.round(Number(pr) || 90000)) };
         })
         .filter((v) => v.label);
-      payload.variants = parsedVars.length > 0 ? parsedVars : [{ label: 'Hộp 6 bánh (90.000 đ)', price: 90000 }];
+      payload.variants = parsedVars.length > 0 ? parsedVars : [{ label: 'Hộp 6 bánh (90,000 đ)', price: 90000 }];
     }
 
     if (existing) {
@@ -682,14 +706,155 @@
   productSearchInput.addEventListener('input', renderAdminProducts);
   productCatFilter.addEventListener('change', renderAdminProducts);
 
-  for (const dlg of [orderDetailDialog, manualOrderDialog, productFormDialog]) {
+  for (const dlg of [orderDetailDialog, manualOrderDialog, productFormDialog, accountDialog]) {
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) dlg.close();
     });
   }
 
-  // Live sync when storefront places an order in another tab
+  /* ---------- Admin Auth Gate & Account Management ---------- */
+  let failedAttempts = 0;
+  let lockUntilMs = 0;
+
+  function showLoginError(msg) {
+    if (!msg) {
+      loginErrorEl.textContent = '';
+      loginErrorEl.hidden = true;
+    } else {
+      loginErrorEl.textContent = msg;
+      loginErrorEl.hidden = false;
+    }
+  }
+
+  function applyAuthUi(session) {
+    const loggedIn = Boolean(session);
+    loginScreen.hidden = loggedIn;
+    adminHeader.hidden = !loggedIn;
+    adminMain.hidden = !loggedIn;
+
+    if (loggedIn) {
+      adminUserPill.textContent = `${session.displayName || 'Admin'} (@${session.username})`;
+      adminState.catalog = Store.loadCatalog();
+      adminState.orders = Store.loadOrders();
+      populatePhotoPresets();
+      renderKpis();
+      renderOrders();
+      renderAdminProducts();
+      renderTierInputs();
+      renderAdminFlavors();
+    } else {
+      for (const dlg of [orderDetailDialog, manualOrderDialog, productFormDialog, accountDialog]) {
+        if (dlg.open) dlg.close();
+      }
+      loginPassword.value = '';
+      showLoginError('');
+    }
+  }
+
+  toggleLoginPassBtn.addEventListener('click', () => {
+    const show = loginPassword.type === 'password';
+    loginPassword.type = show ? 'text' : 'password';
+    toggleLoginPassBtn.textContent = show ? 'Ẩn' : 'Hiện';
+    toggleLoginPassBtn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  });
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const now = Date.now();
+    if (lockUntilMs > now) {
+      const waitSec = Math.ceil((lockUntilMs - now) / 1000);
+      showLoginError(`Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau ${waitSec} giây.`);
+      return;
+    }
+
+    const user = loginUsername.value.trim();
+    const pass = loginPassword.value;
+    if (!user || !pass) {
+      showLoginError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
+      return;
+    }
+
+    if (!Store.verifyAdminLogin(user, pass)) {
+      failedAttempts += 1;
+      if (failedAttempts >= 5) {
+        lockUntilMs = Date.now() + 15000;
+        failedAttempts = 0;
+        showLoginError('Sai thông tin 5 lần liên tiếp. Vui lòng chờ 15 giây trước khi thử lại.');
+      } else {
+        showLoginError(`Tên đăng nhập hoặc mật khẩu không đúng (còn ${5 - failedAttempts} lần thử).`);
+      }
+      loginPassword.focus();
+      loginPassword.select();
+      return;
+    }
+
+    failedAttempts = 0;
+    lockUntilMs = 0;
+    loginSubmitBtn.disabled = false;
+    const session = Store.setAdminSession(loginRemember.checked);
+    showLoginError('');
+    applyAuthUi(session);
+    showToast(`Xin chào ${session.displayName}!`);
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    Store.clearAdminSession();
+    applyAuthUi(null);
+    loginUsername.focus();
+    showToast('Đã đăng xuất khỏi cổng quản trị');
+  });
+
+  openAccountBtn.addEventListener('click', () => {
+    const info = Store.getAdminAuthInfo();
+    accountErrorEl.hidden = true;
+    accountErrorEl.textContent = '';
+    accUsername.value = info.username;
+    accDisplayName.value = info.displayName;
+    accCurrentPass.value = '';
+    accNewPass.value = '';
+    accConfirmPass.value = '';
+    accountDialog.showModal();
+  });
+
+  document.getElementById('close-account-btn').addEventListener('click', () => accountDialog.close());
+  document.getElementById('cancel-account-btn').addEventListener('click', () => accountDialog.close());
+
+  accountForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const newPass = accNewPass.value;
+    const confirmPass = accConfirmPass.value;
+    if (newPass && newPass !== confirmPass) {
+      accountErrorEl.textContent = 'Mật khẩu mới và xác nhận mật khẩu không khớp.';
+      accountErrorEl.hidden = false;
+      accConfirmPass.focus();
+      return;
+    }
+
+    const res = Store.updateAdminAccount({
+      currentPassword: accCurrentPass.value,
+      newUsername: accUsername.value,
+      displayName: accDisplayName.value,
+      newPassword: newPass,
+    });
+
+    if (!res.ok) {
+      accountErrorEl.textContent = res.error;
+      accountErrorEl.hidden = false;
+      return;
+    }
+
+    accountDialog.close();
+    applyAuthUi(Store.getAdminSession());
+    showToast('Đã cập nhật thông tin tài khoản Admin');
+  });
+
+  // Live sync when storefront places an order or another tab updates session/catalog
   window.addEventListener('storage', (e) => {
+    if (e.key === Store.SESSION_STORAGE_KEY || e.key === Store.AUTH_STORAGE_KEY) {
+      applyAuthUi(Store.getAdminSession());
+      return;
+    }
+    if (!Store.getAdminSession()) return;
     if (e.key === Store.ORDERS_STORAGE_KEY) {
       adminState.orders = Store.loadOrders();
       renderKpis();
@@ -703,10 +868,5 @@
     }
   });
 
-  populatePhotoPresets();
-  renderKpis();
-  renderOrders();
-  renderAdminProducts();
-  renderTierInputs();
-  renderAdminFlavors();
+  applyAuthUi(Store.getAdminSession());
 })();
