@@ -454,10 +454,20 @@
 
   /* ---------- Navbar Dropdown ARIA Synchronization ---------- */
   const navDropdowns = Array.from(document.querySelectorAll('.nav-dropdown'));
+  const dropdownTimers = new WeakMap();
+
+  function clearDropdownTimer(dd) {
+    const t = dropdownTimers.get(dd);
+    if (t) {
+      clearTimeout(t);
+      dropdownTimers.delete(dd);
+    }
+  }
 
   function closeAllDropdowns(exceptDropdown = null) {
     for (const dd of navDropdowns) {
       if (dd === exceptDropdown) continue;
+      clearDropdownTimer(dd);
       dd.classList.remove('is-open');
       delete dd.dataset.pinned;
       const btn = dd.querySelector('.nav-drop-btn');
@@ -471,6 +481,7 @@
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
+      clearDropdownTimer(dd);
       const isOpen = dd.classList.contains('is-open');
       const isPinned = dd.dataset.pinned === '1';
       if (!isOpen || !isPinned) {
@@ -486,6 +497,7 @@
     });
 
     dd.addEventListener('mouseenter', () => {
+      clearDropdownTimer(dd);
       closeAllDropdowns(dd);
       dd.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
@@ -493,8 +505,13 @@
 
     dd.addEventListener('mouseleave', () => {
       if (dd.dataset.pinned === '1') return;
-      dd.classList.remove('is-open');
-      btn.setAttribute('aria-expanded', 'false');
+      clearDropdownTimer(dd);
+      const timer = setTimeout(() => {
+        if (dd.dataset.pinned === '1') return;
+        dd.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }, 140);
+      dropdownTimers.set(dd, timer);
     });
 
     dd.addEventListener('focusout', (e) => {

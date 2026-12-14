@@ -282,7 +282,7 @@ a {
 
 .nav-drop-panel {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 4px);
   left: 0;
   min-width: 240px;
   padding: 8px;
@@ -292,6 +292,16 @@ a {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
   display: none;
   z-index: 80;
+}
+
+/* Invisible hover bridge so moving mouse down into the panel never triggers mouseleave */
+.nav-drop-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
 }
 
 .nav-dropdown.is-open .nav-drop-panel {
