@@ -14,6 +14,7 @@
     productCat: 'all',
     editingProductId: null,
     activeOrderId: null,
+    pendingUploadedImage: null,
   };
 
   const TRASH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
@@ -120,9 +121,17 @@
   const pfVariants = document.getElementById('pf-variants');
   const pfPhotoPreset = document.getElementById('pf-photo-preset');
   const pfImage = document.getElementById('pf-image');
+  const pfImageFile = document.getElementById('pf-image-file');
+  const pfUploadBtn = document.getElementById('pf-upload-btn');
+  const pfUploadedChip = document.getElementById('pf-uploaded-chip');
+  const pfUploadedName = document.getElementById('pf-uploaded-name');
+  const pfClearUploadBtn = document.getElementById('pf-clear-upload-btn');
   const pfPreviewImg = document.getElementById('pf-preview-img');
+  const pfImgBadge = document.getElementById('pf-img-badge');
+  const pfImgError = document.getElementById('pf-img-error');
   const pfDesc = document.getElementById('pf-desc');
   const pfInStock = document.getElementById('pf-instock');
+  const pfInStockText = document.getElementById('pf-instock-text');
   const pfSingleWrap = document.getElementById('pf-single-wrap');
   const pfBoxWrap = document.getElementById('pf-box-wrap');
   const pfFixedWrap = document.getElementById('pf-fixed-wrap');
@@ -561,9 +570,10 @@
       const card = document.createElement('article');
       card.className = `ap-card${inStock ? '' : ' is-out'}`;
       card.innerHTML = `
-        <div class="ap-media">
+        <div class="ap-media" data-op="change-photo" title="Bấm để thay ảnh bánh">
           <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">
           <span class="ap-status-chip ${inStock ? 'is-in' : 'is-out'}">${inStock ? 'Đang bán' : 'Tạm hết'}</span>
+          <span class="ap-photo-cta">Đổi ảnh</span>
         </div>
         <div class="ap-body">
           <div class="ap-meta">${escapeHtml(p.categoryLabel)} • ${modeLabel}</div>
@@ -591,6 +601,7 @@
         showToast(`${p.name}: ${p.inStock ? 'Mở bán' : 'Tạm hết'}`);
       });
 
+      card.querySelector('[data-op="change-photo"]').addEventListener('click', () => openProductModal(p, { focusImage: true }));
       card.querySelector('[data-op="edit"]').addEventListener('click', () => openProductModal(p));
 
       card.querySelector('[data-op="delete"]').addEventListener('click', () => {
@@ -606,9 +617,96 @@
   }
 
   function populatePhotoPresets() {
-    pfPhotoPreset.innerHTML = Store.PHOTO_CHOICES
-      .map((c) => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`)
-      .join('');
+    pfPhotoPreset.innerHTML = [
+      ...Store.PHOTO_CHOICES.map((c) => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`),
+      '<option value="__custom__">Ảnh tải lên / Link ngoài</option>',
+    ].join('');
+  }
+
+  function detectImageBadge(src) {
+    if (adminState.pendingUploadedImage) return `Tải lên (${adminState.pendingUploadedImage.sizeKb} KB)`;
+    if (!src) return 'Chưa có ảnh';
+    if (src.startsWith('data:image/')) return 'Ảnh tải lên';
+    if (Store.PHOTO_CHOICES.some((c) => c.value === src)) return 'Kho tiệm';
+    const extMatch = src.split(/[?#]/)[0].match(/\.(webp|jpe?g|png|avif|gif|svg)$/i);
+    if (extMatch) return extMatch[1].toUpperCase();
+    return src.startsWith('http') ? 'Link ảnh' : 'Đường dẫn';
+  }
+
+  function syncProductImagePreview() {
+    const uploaded = adminState.pendingUploadedImage;
+    const typedSrc = pfImage.value.trim();
+    const activeSrc = uploaded?.dataUrl || typedSrc || Store.PHOTO_CHOICES[0].value;
+
+    pfImgError.hidden = true;
+    pfPreviewImg.classList.remove('is-broken');
+    pfPreviewImg.src = activeSrc;
+    pfImgBadge.textContent = detectImageBadge(activeSrc);
+
+    if (uploaded) {
+      pfUploadedName.textContent = `Đã tải lên: ${uploaded.fileName} (${uploaded.sizeKb} KB)`;
+      pfUploadedChip.hidden = false;
+      pfPhotoPreset.value = '__custom__';
+    } else {
+      pfUploadedChip.hidden = true;
+      const isPreset = Store.PHOTO_CHOICES.some((c) => c.value === typedSrc);
+      pfPhotoPreset.value = isPreset ? typedSrc : '__custom__';
+    }
+  }
+
+  function syncInStockText() {
+    if (pfInStockText) {
+      pfInStockText.textContent = pfInStock.checked ? 'Đang mở bán' : 'Tạm hết';
+    }
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Không đọc được file ảnh.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function optimizeUploadedImage(file) {
+    const rawUrl = await readFileAsDataUrl(file);
+    const lowerName = String(file.name || '').toLowerCase();
+    const isSvgOrGif = file.type === 'image/svg+xml' || file.type === 'image/gif' || lowerName.endsWith('.svg') || lowerName.endsWith('.gif');
+    if (isSvgOrGif && rawUrl.length <= 550000) {
+      return rawUrl;
+    }
+
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 960;
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          const ratio = Math.min(maxSide / width, maxSide / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const webpUrl = canvas.toDataURL('image/webp', 0.85);
+        if (webpUrl.startsWith('data:image/webp') && webpUrl.length < rawUrl.length) {
+          resolve(webpUrl);
+        } else {
+          const jpegUrl = canvas.toDataURL('image/jpeg', 0.85);
+          resolve(jpegUrl.length < rawUrl.length ? jpegUrl : rawUrl);
+        }
+      };
+      img.onerror = () => resolve(rawUrl);
+      img.src = rawUrl;
+    });
   }
 
   function updateProductModeVisibility() {
@@ -618,8 +716,10 @@
     pfFixedWrap.hidden = mode !== 'fixed';
   }
 
-  function openProductModal(existing = null) {
+  function openProductModal(existing = null, { focusImage = false } = {}) {
     adminState.editingProductId = existing ? existing.id : null;
+    adminState.pendingUploadedImage = null;
+    pfImageFile.value = '';
     productFormTitle.textContent = existing ? `Sửa: ${existing.name}` : 'Thêm bánh / set quà mới';
 
     if (existing) {
@@ -628,9 +728,19 @@
       pfMode.value = existing.orderMode;
       pfBadge.value = existing.badge || '';
       pfUnitPrice.value = formatPriceNumber(existing.unitPrice || 54000);
-      pfImage.value = existing.image;
       pfDesc.value = existing.desc || '';
       pfInStock.checked = existing.inStock !== false;
+
+      if (String(existing.image || '').startsWith('data:image/')) {
+        adminState.pendingUploadedImage = {
+          dataUrl: existing.image,
+          fileName: 'ảnh-đã-lưu.webp',
+          sizeKb: Math.max(1, Math.round((existing.image.length * 0.75) / 1024)),
+        };
+        pfImage.value = '';
+      } else {
+        pfImage.value = existing.image;
+      }
 
       const selectedSizes = new Set(existing.boxSizes || [6, 4]);
       for (const chk of document.querySelectorAll('input[name="pfBoxSize"]')) {
@@ -648,21 +758,78 @@
       pfInStock.checked = true;
     }
 
-    if (Store.PHOTO_CHOICES.some((c) => c.value === pfImage.value)) {
-      pfPhotoPreset.value = pfImage.value;
-    }
-    pfPreviewImg.src = pfImage.value;
+    syncInStockText();
+    syncProductImagePreview();
     updateProductModeVisibility();
     productFormDialog.showModal();
+    if (focusImage) {
+      pfUploadBtn.focus();
+    }
   }
 
   pfMode.addEventListener('change', updateProductModeVisibility);
+  pfInStock.addEventListener('change', syncInStockText);
+
   pfPhotoPreset.addEventListener('change', () => {
+    if (pfPhotoPreset.value === '__custom__') return;
+    adminState.pendingUploadedImage = null;
+    pfImageFile.value = '';
     pfImage.value = pfPhotoPreset.value;
-    pfPreviewImg.src = pfImage.value;
+    syncProductImagePreview();
   });
+
   pfImage.addEventListener('input', () => {
-    if (pfImage.value.trim()) pfPreviewImg.src = pfImage.value.trim();
+    adminState.pendingUploadedImage = null;
+    pfImageFile.value = '';
+    syncProductImagePreview();
+  });
+
+  pfUploadBtn.addEventListener('click', () => pfImageFile.click());
+
+  pfImageFile.addEventListener('change', async () => {
+    const file = pfImageFile.files?.[0];
+    if (!file) return;
+    const okExt = /\.(webp|jpe?g|png|avif|gif|svg)$/i.test(file.name || '');
+    if (!String(file.type || '').startsWith('image/') && !okExt) {
+      showToast('Vui lòng chọn file ảnh hợp lệ (.webp, .jpg, .png, .avif, .gif)');
+      pfImageFile.value = '';
+      return;
+    }
+
+    try {
+      const dataUrl = await optimizeUploadedImage(file);
+      const sizeKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+      adminState.pendingUploadedImage = {
+        dataUrl,
+        fileName: file.name || 'anh-banh.webp',
+        sizeKb,
+      };
+      pfImage.value = '';
+      syncProductImagePreview();
+      showToast(`Đã tải ảnh "${file.name}" (${sizeKb} KB)`);
+    } catch {
+      showToast('Không thể đọc file ảnh này, vui lòng thử ảnh khác.');
+    }
+  });
+
+  pfClearUploadBtn.addEventListener('click', () => {
+    adminState.pendingUploadedImage = null;
+    pfImageFile.value = '';
+    if (!pfImage.value.trim()) {
+      pfImage.value = Store.PHOTO_CHOICES[0].value;
+    }
+    syncProductImagePreview();
+  });
+
+  pfPreviewImg.addEventListener('error', () => {
+    pfImgError.textContent = 'Không tải được ảnh xem trước, vui lòng kiểm tra lại đường dẫn.';
+    pfImgError.hidden = false;
+    pfPreviewImg.classList.add('is-broken');
+    pfImgBadge.textContent = 'Lỗi ảnh';
+  });
+  pfPreviewImg.addEventListener('load', () => {
+    pfImgError.hidden = true;
+    pfPreviewImg.classList.remove('is-broken');
   });
 
   document.getElementById('add-product-btn').addEventListener('click', () => openProductModal(null));
@@ -678,6 +845,10 @@
       ? prevList.find((p) => p.id === adminState.editingProductId)
       : null;
 
+    const finalImage = adminState.pendingUploadedImage?.dataUrl
+      || pfImage.value.trim()
+      || 'assets/photos/tart-yogurt-luu-matcha.webp';
+
     const payload = {
       id: existing ? existing.id : `cake-${Date.now()}`,
       name: pfName.value.trim(),
@@ -686,9 +857,9 @@
       badge: pfBadge.value.trim(),
       featuredRank: existing ? existing.featuredRank : prevList.length + 1,
       orderMode: mode,
-      image: pfImage.value.trim() || 'assets/photos/tart-yogurt-luu-matcha.webp',
+      image: finalImage,
       hoverImage: existing ? existing.hoverImage : '',
-      containPrimary: existing ? existing.containPrimary : false,
+      containPrimary: existing && existing.image === finalImage ? existing.containPrimary : false,
       desc: pfDesc.value.trim(),
       inStock: pfInStock.checked,
     };
@@ -721,7 +892,12 @@
       prevList.unshift(payload);
     }
 
-    adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+    const saved = Store.saveCatalog(adminState.catalog);
+    if (!saved) {
+      showToast('Bộ nhớ trình duyệt đã đầy, hãy chọn ảnh nhẹ hơn hoặc nhập link URL.');
+      return;
+    }
+    adminState.catalog = saved;
     productFormDialog.close();
     renderKpis();
     renderAdminProducts();

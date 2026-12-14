@@ -523,24 +523,58 @@
           <textarea id="pf-variants" rows="3" placeholder="Hộp 6 bánh (90,000 đ) | 90,000&#10;Hộp 9 bánh (135,000 đ) | 135,000"></textarea>
         </div>
 
-        <div class="form-row-2">
-          <div class="field">
-            <label for="pf-photo-preset">Chọn ảnh thật từ kho tiệm</label>
-            <select id="pf-photo-preset"></select>
+        <div class="pf-media-box">
+          <div class="pf-media-preview-col">
+            <div class="pf-preview-frame">
+              <img id="pf-preview-img" src="assets/photos/tart-yogurt-luu-matcha.webp" alt="Xem trước ảnh bánh">
+              <span id="pf-img-badge" class="pf-img-badge">Kho tiệm</span>
+            </div>
+            <p id="pf-img-error" class="pf-img-error" hidden>Không tải được ảnh xem trước, vui lòng kiểm tra lại đường dẫn.</p>
           </div>
-          <div class="field">
-            <label for="pf-image">Đường dẫn ảnh chính *</label>
-            <input id="pf-image" type="text" required value="assets/photos/tart-yogurt-luu-matcha.webp">
+
+          <div class="pf-media-controls">
+            <div class="pf-upload-row">
+              <input id="pf-image-file" type="file" accept=".webp,.jpg,.jpeg,.png,.avif,.gif,.svg,image/webp,image/jpeg,image/png,image/avif,image/gif,image/svg+xml" hidden>
+              <button id="pf-upload-btn" class="btn-outline btn-upload-photo" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Tải ảnh từ máy</span>
+              </button>
+              <small class="pf-upload-hint">Hỗ trợ .webp, .jpg, .png, .avif, .gif</small>
+            </div>
+
+            <div id="pf-uploaded-chip" class="pf-uploaded-chip" hidden>
+              <span id="pf-uploaded-name">Đã tải ảnh mới</span>
+              <button id="pf-clear-upload-btn" class="pf-chip-clear" type="button" aria-label="Gỡ ảnh vừa tải">×</button>
+            </div>
+
+            <div class="field">
+              <label for="pf-photo-preset">Hoặc chọn ảnh có sẵn trong kho tiệm</label>
+              <select id="pf-photo-preset"></select>
+            </div>
+
+            <div class="field">
+              <label for="pf-image">Đường dẫn / Link ảnh chính (URL hoặc đường dẫn cơ bản)</label>
+              <input id="pf-image" type="text" placeholder="VD: assets/photos/ten-anh.webp hoặc https://.../banh.jpg">
+            </div>
           </div>
         </div>
 
-        <div class="pf-preview-row">
-          <img id="pf-preview-img" src="assets/photos/tart-yogurt-luu-matcha.webp" alt="Xem trước ảnh bánh">
-          <div class="field pf-desc-field">
-            <label for="pf-desc">Mô tả ngắn</label>
-            <textarea id="pf-desc" rows="2" placeholder="Hương vị, chất bánh, gợi ý thưởng thức..."></textarea>
-            <label class="chk-inline"><input id="pf-instock" type="checkbox" checked> Đang mở bán (còn hàng)</label>
+        <div class="field">
+          <label for="pf-desc">Mô tả ngắn</label>
+          <textarea id="pf-desc" rows="2" placeholder="Hương vị, chất bánh, gợi ý thưởng thức..."></textarea>
+        </div>
+
+        <div class="pf-stock-box">
+          <div class="pf-stock-copy">
+            <strong>Mở bán sản phẩm trên thực đơn</strong>
+            <span>Tắt công tắc nếu bánh tạm hết nguyên liệu trong ngày.</span>
           </div>
+          <label class="toggle-switch">
+            <input id="pf-instock" type="checkbox" checked aria-label="Đang mở bán (còn hàng)">
+            <span id="pf-instock-text">Đang mở bán</span>
+          </label>
         </div>
       </div>
       <div class="dialog-foot">
