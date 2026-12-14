@@ -699,6 +699,7 @@
     } else if (mode === 'box') {
       const checkedSizes = Array.from(document.querySelectorAll('input[name="pfBoxSize"]:checked'))
         .map((c) => Number(c.value));
+      payload.boxType = cat === 'choux' ? 'choux' : (existing?.boxType === 'choux' ? 'choux' : 'tart');
       payload.boxSizes = checkedSizes.length > 0 ? checkedSizes : [6];
     } else {
       const parsedVars = pfVariants.value

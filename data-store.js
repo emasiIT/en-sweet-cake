@@ -15,6 +15,7 @@
   };
 
   const BASE_SINGLE_TART_PRICE = 54000;
+  const BASE_CHOUX_PRICE = 15000;
   const FREESHIP_THRESHOLD = 600000;
 
   const ORDER_STATUSES = [
@@ -59,6 +60,21 @@
     6: 300000,
     9: 440000,
   };
+
+  const DEFAULT_CHOUX_TIERS = {
+    6: 90000,
+    9: 135000,
+    12: 180000,
+  };
+
+  const DEFAULT_CHOUX_FLAVORS = [
+    { id: 'choux-matcha', name: 'Kem Matcha (mộc)', price: 15000, isStar: true, isNoel: false, available: true },
+    { id: 'choux-phuc-bon-tu', name: 'Phúc Bồn Tử (chua dịu)', price: 15000, isStar: true, isNoel: false, available: true },
+    { id: 'choux-kem-sua', name: 'Kem Sữa Vani', price: 15000, isStar: true, isNoel: false, available: true },
+    { id: 'choux-ca-phe', name: 'Cà Phê (hơi đắng)', price: 15000, isStar: false, isNoel: false, available: true },
+    { id: 'choux-trung-muoi', name: 'Trứng Muối (béo nhẹ)', price: 15000, isStar: true, isNoel: false, available: true },
+    { id: 'choux-chocolate', name: 'Chocolate (đậm vị)', price: 15000, isStar: false, isNoel: false, available: true },
+  ];
 
   const DEFAULT_TART_FLAVORS = [
     { id: 'yogurt-luu-tra-xanh', name: 'Yogurt Lựu & Trà Xanh', price: 54000, isStar: true, isNoel: false, available: true },
@@ -159,20 +175,17 @@
     },
     {
       id: 'choux-craquelin-mix',
-      name: 'Craquelin Choux Cream Mix 6 Vị',
+      name: 'Craquelin Choux Cream Tự Chọn 6 Vị',
       category: 'choux',
       categoryLabel: 'Craquelin Choux',
       badge: 'Bán chạy',
       featuredRank: 6,
-      orderMode: 'fixed',
+      orderMode: 'box',
+      boxType: 'choux',
       image: 'assets/photos/choux-tray-assorted.webp',
       hoverImage: 'assets/photos/choux-box-6.webp',
-      desc: 'Vỏ su Craquelin giòn nhẹ, nhân kem mát lạnh: Matcha, Phúc bồn tử, Kem Sữa, Cà Phê, Trứng muối, Chocolate.',
-      variants: [
-        { label: 'Hộp 6 bánh (90,000 đ)', price: 90000 },
-        { label: 'Hộp 9 bánh (135,000 đ)', price: 135000 },
-        { label: 'Hộp 12 bánh (180,000 đ)', price: 180000 },
-      ],
+      desc: 'Tự chọn mix từ 6 vị nhân kem mát lạnh: Matcha, Phúc bồn tử, Kem Sữa, Cà Phê, Trứng muối, Chocolate.',
+      boxSizes: [6, 9, 12],
       inStock: true,
     },
     {
@@ -269,14 +282,12 @@
       categoryLabel: 'Craquelin Choux',
       badge: 'Cà phê hẹn hò',
       featuredRank: 13,
-      orderMode: 'fixed',
+      orderMode: 'box',
+      boxType: 'choux',
       image: 'assets/photos/choux-box-6.webp',
       hoverImage: 'assets/photos/choux-tray-assorted.webp',
-      desc: 'Hộp quà 6 bánh su kem phủ socola nhiều màu gọn nhẹ mang theo khi đi cà phê hẹn hò.',
-      variants: [
-        { label: 'Hộp 6 bánh (90,000 đ)', price: 90000 },
-        { label: 'Hộp 9 bánh (135,000 đ)', price: 135000 },
-      ],
+      desc: 'Tự chọn vị cho hộp quà 6 hoặc 9 bánh su kem phủ socola nhiều màu gọn nhẹ mang đi hẹn hò.',
+      boxSizes: [6, 9],
       inStock: true,
     },
     {
@@ -286,13 +297,12 @@
       categoryLabel: 'Craquelin Choux',
       badge: 'Sinh nhật',
       featuredRank: 14,
-      orderMode: 'fixed',
+      orderMode: 'box',
+      boxType: 'choux',
       image: 'assets/photos/box-9-ribbon.webp',
       hoverImage: 'assets/photos/choux-box-6.webp',
-      desc: 'Hộp lớn 12 bánh su Craquelin có thể viết chữ chúc mừng sinh nhật, kỷ niệm nhẹ nhàng.',
-      variants: [
-        { label: 'Hộp 12 bánh (180,000 đ)', price: 180000 },
-      ],
+      desc: 'Hộp lớn 12 bánh su Craquelin tự chọn 6 vị, có thể viết chữ chúc mừng sinh nhật, kỷ niệm nhẹ nhàng.',
+      boxSizes: [12],
       inStock: true,
     },
     {
@@ -436,7 +446,18 @@
     return out;
   }
 
-  function sanitizeFlavor(raw, idx) {
+  function sanitizeChouxTiers(raw) {
+    const out = { ...DEFAULT_CHOUX_TIERS };
+    if (raw && typeof raw === 'object') {
+      for (const size of Object.keys(DEFAULT_CHOUX_TIERS)) {
+        const val = Number(raw[size]);
+        if (Number.isFinite(val) && val >= 1000) out[size] = Math.round(val);
+      }
+    }
+    return out;
+  }
+
+  function sanitizeFlavor(raw, idx, fallbackPrice = BASE_SINGLE_TART_PRICE) {
     if (!raw || typeof raw !== 'object' || !raw.name) return null;
     const price = Number(raw.price);
     const id = String(raw.id || `flavor-${idx}`).trim();
@@ -444,17 +465,32 @@
     return {
       id,
       name: String(raw.name).trim(),
-      price: Number.isFinite(price) && price >= 1000 ? Math.round(price) : BASE_SINGLE_TART_PRICE,
+      price: Number.isFinite(price) && price >= 1000 ? Math.round(price) : fallbackPrice,
       isStar: Boolean(raw.isStar),
       isNoel: Boolean(raw.isNoel),
       available: raw.available !== false,
     };
   }
 
-  function sanitizeProduct(raw, idx, boxTiers) {
+  function sanitizeProduct(raw, idx, boxTiers, chouxTiers = DEFAULT_CHOUX_TIERS) {
     if (!raw || typeof raw !== 'object' || !raw.name) return null;
     const category = CATEGORY_LABELS[raw.category] ? raw.category : 'tart';
-    const orderMode = ['single', 'box', 'fixed'].includes(raw.orderMode) ? raw.orderMode : 'single';
+    let orderMode = ['single', 'box', 'fixed'].includes(raw.orderMode) ? raw.orderMode : 'single';
+    let upgradedSizes = null;
+
+    // Auto-upgrade legacy fixed Choux products so customers can always pick Choux flavors
+    if (category === 'choux' && orderMode === 'fixed' && String(raw.id || '').startsWith('choux-')) {
+      orderMode = 'box';
+      if (Array.isArray(raw.variants)) {
+        upgradedSizes = raw.variants
+          .map((v) => {
+            const m = String(v?.label || '').match(/(\d+)\s*bánh/i);
+            return m ? Number(m[1]) : 0;
+          })
+          .filter((s) => chouxTiers[s] > 0);
+      }
+    }
+
     const base = {
       id: String(raw.id || `prod-${idx}-${Date.now()}`).trim(),
       name: String(raw.name).trim(),
@@ -475,12 +511,17 @@
       const p = Number(raw.unitPrice);
       base.unitPrice = Number.isFinite(p) && p >= 1000 ? Math.round(p) : BASE_SINGLE_TART_PRICE;
     } else if (orderMode === 'box') {
-      const sizes = Array.isArray(raw.boxSizes) && raw.boxSizes.length > 0
-        ? raw.boxSizes.map(Number).filter((s) => boxTiers[s] > 0)
-        : [6, 4, 9, 2];
-      base.boxSizes = sizes.length > 0 ? sizes : [6];
+      const isChouxBox = raw.boxType === 'choux' || category === 'choux';
+      const activeTiers = isChouxBox ? chouxTiers : boxTiers;
+      const defaultSizes = isChouxBox ? [6, 9, 12] : [6, 4, 9, 2];
+      const rawSizes = upgradedSizes && upgradedSizes.length > 0 ? upgradedSizes : raw.boxSizes;
+      const sizes = Array.isArray(rawSizes) && rawSizes.length > 0
+        ? rawSizes.map(Number).filter((s) => activeTiers[s] > 0)
+        : defaultSizes;
+      base.boxType = isChouxBox ? 'choux' : 'tart';
+      base.boxSizes = sizes.length > 0 ? sizes : [defaultSizes[0]];
       const prefix = base.name.startsWith('Set ') ? 'Set' : 'Hộp';
-      base.boxOptions = hydrateBoxOptions(base.boxSizes, boxTiers, prefix);
+      base.boxOptions = hydrateBoxOptions(base.boxSizes, activeTiers, prefix);
     } else {
       const vars = Array.isArray(raw.variants) && raw.variants.length > 0
         ? raw.variants
@@ -498,9 +539,11 @@
 
   function buildDefaultCatalog() {
     const boxTiers = cloneDeep(DEFAULT_BOX_TIERS);
+    const chouxTiers = cloneDeep(DEFAULT_CHOUX_TIERS);
     const flavors = cloneDeep(DEFAULT_TART_FLAVORS);
-    const products = DEFAULT_PRODUCTS.map((p, i) => sanitizeProduct(p, i, boxTiers));
-    return { version: 1, boxTiers, flavors, products };
+    const chouxFlavors = cloneDeep(DEFAULT_CHOUX_FLAVORS);
+    const products = DEFAULT_PRODUCTS.map((p, i) => sanitizeProduct(p, i, boxTiers, chouxTiers));
+    return { version: 1, catalogSchemaVersion: 2, boxTiers, chouxTiers, flavors, chouxFlavors, products };
   }
 
   function loadCatalog() {
@@ -512,15 +555,21 @@
       if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) return fallback;
 
       const boxTiers = sanitizeBoxTiers(parsed.boxTiers);
+      const chouxTiers = sanitizeChouxTiers(parsed.chouxTiers);
       const rawFlavors = Array.isArray(parsed.flavors) ? parsed.flavors : [];
-      const flavors = rawFlavors.map((f, i) => sanitizeFlavor(f, i)).filter(Boolean);
+      const flavors = rawFlavors.map((f, i) => sanitizeFlavor(f, i, BASE_SINGLE_TART_PRICE)).filter(Boolean);
+      const rawChouxFlavors = Array.isArray(parsed.chouxFlavors) ? parsed.chouxFlavors : [];
+      const chouxFlavors = rawChouxFlavors.map((f, i) => sanitizeFlavor(f, i, BASE_CHOUX_PRICE)).filter(Boolean);
       const rawProducts = Array.isArray(parsed.products) ? parsed.products : [];
-      const products = rawProducts.map((p, i) => sanitizeProduct(p, i, boxTiers)).filter(Boolean);
+      const products = rawProducts.map((p, i) => sanitizeProduct(p, i, boxTiers, chouxTiers)).filter(Boolean);
 
       return {
         version: 1,
+        catalogSchemaVersion: 2,
         boxTiers,
+        chouxTiers,
         flavors: flavors.length > 0 ? flavors : fallback.flavors,
+        chouxFlavors: chouxFlavors.length > 0 ? chouxFlavors : fallback.chouxFlavors,
         products: products.length > 0 ? products : fallback.products,
       };
     } catch {
@@ -531,9 +580,13 @@
   function saveCatalog(catalog) {
     try {
       const boxTiers = sanitizeBoxTiers(catalog.boxTiers);
-      const flavors = (catalog.flavors || []).map((f, i) => sanitizeFlavor(f, i)).filter(Boolean);
-      const products = (catalog.products || []).map((p, i) => sanitizeProduct(p, i, boxTiers)).filter(Boolean);
-      const payload = { version: 1, boxTiers, flavors, products };
+      const chouxTiers = sanitizeChouxTiers(catalog.chouxTiers);
+      const flavors = (catalog.flavors || []).map((f, i) => sanitizeFlavor(f, i, BASE_SINGLE_TART_PRICE)).filter(Boolean);
+      const chouxFlavors = (catalog.chouxFlavors && catalog.chouxFlavors.length ? catalog.chouxFlavors : DEFAULT_CHOUX_FLAVORS)
+        .map((f, i) => sanitizeFlavor(f, i, BASE_CHOUX_PRICE))
+        .filter(Boolean);
+      const products = (catalog.products || []).map((p, i) => sanitizeProduct(p, i, boxTiers, chouxTiers)).filter(Boolean);
+      const payload = { version: 1, catalogSchemaVersion: 2, boxTiers, chouxTiers, flavors, chouxFlavors, products };
       window.localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(payload));
       return payload;
     } catch {
@@ -791,11 +844,14 @@
     AUTH_STORAGE_KEY,
     SESSION_STORAGE_KEY,
     BASE_SINGLE_TART_PRICE,
+    BASE_CHOUX_PRICE,
     FREESHIP_THRESHOLD,
     ORDER_STATUSES,
     CATEGORY_LABELS,
     PHOTO_CHOICES,
     DEFAULT_BOX_TIERS,
+    DEFAULT_CHOUX_TIERS,
+    DEFAULT_CHOUX_FLAVORS,
     formatVnd,
     normalizeVietnamese,
     hydrateBoxOptions,

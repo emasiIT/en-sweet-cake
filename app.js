@@ -32,7 +32,9 @@
 
   let initialCatalog = Store.loadCatalog();
   let TART_BOX_TIERS = initialCatalog.boxTiers;
+  let CHOUX_BOX_TIERS = initialCatalog.chouxTiers || Store.DEFAULT_CHOUX_TIERS;
   let TART_FLAVORS = initialCatalog.flavors;
+  let CHOUX_FLAVORS = initialCatalog.chouxFlavors || Store.DEFAULT_CHOUX_FLAVORS;
   let FLAVOR_BY_ID = new Map(TART_FLAVORS.map((f) => [f.id, f]));
   let PRODUCTS = initialCatalog.products;
   let PRODUCT_BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
@@ -40,7 +42,9 @@
   function reloadCatalogFromStore() {
     initialCatalog = Store.loadCatalog();
     TART_BOX_TIERS = initialCatalog.boxTiers;
+    CHOUX_BOX_TIERS = initialCatalog.chouxTiers || Store.DEFAULT_CHOUX_TIERS;
     TART_FLAVORS = initialCatalog.flavors;
+    CHOUX_FLAVORS = initialCatalog.chouxFlavors || Store.DEFAULT_CHOUX_FLAVORS;
     FLAVOR_BY_ID = new Map(TART_FLAVORS.map((f) => [f.id, f]));
     PRODUCTS = initialCatalog.products;
     PRODUCT_BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
@@ -63,6 +67,7 @@
 
   const builderState = {
     productId: null,
+    boxType: 'tart',
     boxSize: 6,
     basePrice: TART_BOX_TIERS[6],
     selections: {},
@@ -105,6 +110,7 @@
   const builderCounterEl = document.getElementById('builder-counter');
   const builderSurchargeNoteEl = document.getElementById('builder-surcharge-note');
   const builderFlavorListEl = document.getElementById('builder-flavor-list');
+  const builderAutoMixBtn = document.getElementById('builder-automix-btn');
   const builderResetBtn = document.getElementById('builder-reset-btn');
   const builderTotalPriceEl = document.getElementById('builder-total-price');
   const builderConfirmBtn = document.getElementById('builder-confirm-btn');
@@ -231,8 +237,20 @@
     return product.variants[0].price;
   }
 
-  function getFlavorSurcharge(flavor) {
-    return Math.max(0, flavor.price - BASE_SINGLE_TART_PRICE);
+  function getFlavorsForBoxType(boxType = 'tart') {
+    return boxType === 'choux' ? CHOUX_FLAVORS : TART_FLAVORS;
+  }
+
+  function getBaseUnitPriceForBoxType(boxType = 'tart') {
+    return boxType === 'choux' ? (Store.BASE_CHOUX_PRICE || 15000) : BASE_SINGLE_TART_PRICE;
+  }
+
+  function getBoxTiersForBoxType(boxType = 'tart') {
+    return boxType === 'choux' ? CHOUX_BOX_TIERS : TART_BOX_TIERS;
+  }
+
+  function getFlavorSurcharge(flavor, baseSinglePrice = BASE_SINGLE_TART_PRICE) {
+    return Math.max(0, flavor.price - baseSinglePrice);
   }
 
   function computeOptimalBoxTierBase(count) {
@@ -267,14 +285,16 @@
     return { count, tierBaseTotal, surchargeTotal, regularTotal, finalTotal, savings };
   }
 
-  function buildCanonicalBoxDetails(selections) {
+  function buildCanonicalBoxDetails(selections, boxType = 'tart') {
     const entries = [];
     let totalPicked = 0;
     let surchargeTotal = 0;
-    for (const flavor of TART_FLAVORS) {
+    const flavors = getFlavorsForBoxType(boxType);
+    const baseSinglePrice = getBaseUnitPriceForBoxType(boxType);
+    for (const flavor of flavors) {
       const qty = Number(selections[flavor.id] || 0);
       if (qty <= 0 || !Number.isInteger(qty)) continue;
-      const surchargePerCake = getFlavorSurcharge(flavor);
+      const surchargePerCake = getFlavorSurcharge(flavor, baseSinglePrice);
       totalPicked += qty;
       surchargeTotal += surchargePerCake * qty;
       entries.push({ flavor, qty, surchargePerCake });
@@ -329,18 +349,28 @@
 
     if (raw.kind === 'box') {
       const boxSize = Number(raw.boxSize);
-      const basePrice = TART_BOX_TIERS[boxSize];
-      if (!basePrice || !raw.selections || typeof raw.selections !== 'object') return null;
-      const details = buildCanonicalBoxDetails(raw.selections);
-      if (details.totalPicked !== boxSize || !details.signature) return null;
       const product = PRODUCT_BY_ID.get(raw.id);
-      const safeImage = product ? product.image : 'assets/photos/box-6-open-tag.webp';
-      const safeId = product ? product.id : 'box-tart-6-open';
+      const boxType = (raw.boxType === 'choux' || product?.boxType === 'choux' || product?.category === 'choux')
+        ? 'choux'
+        : 'tart';
+      const basePrice = getBoxTiersForBoxType(boxType)[boxSize];
+      if (!basePrice || !raw.selections || typeof raw.selections !== 'object') return null;
+      const details = buildCanonicalBoxDetails(raw.selections, boxType);
+      if (details.totalPicked !== boxSize || !details.signature) return null;
+      const safeImage = product
+        ? product.image
+        : (boxType === 'choux' ? 'assets/photos/choux-tray-assorted.webp' : 'assets/photos/box-6-open-tag.webp');
+      const safeId = product ? product.id : (boxType === 'choux' ? 'choux-craquelin-mix' : 'box-tart-6-open');
+      const itemName = boxType === 'choux'
+        ? `Hộp ${boxSize} Bánh Craquelin Choux`
+        : `Hộp Quà ${boxSize} Bánh Mini Tart`;
+      const keyPrefix = boxType === 'choux' ? 'box::choux' : 'box';
       return {
         kind: 'box',
-        key: `box::${boxSize}::${details.signature}`,
+        boxType,
+        key: `${keyPrefix}::${boxSize}::${details.signature}`,
         id: safeId,
-        name: `Hộp Quà ${boxSize} Bánh Mini Tart`,
+        name: itemName,
         boxSize,
         basePrice,
         surchargeTotal: details.surchargeTotal,
@@ -761,13 +791,17 @@
 
   /* ---------- Custom Box Builder Modal ---------- */
   function openBoxBuilderForNew(product, boxOption) {
+    const boxType = (product.boxType === 'choux' || product.category === 'choux') ? 'choux' : 'tart';
     builderState.productId = product.id;
+    builderState.boxType = boxType;
     builderState.boxSize = boxOption.boxSize;
     builderState.basePrice = boxOption.basePrice;
     builderState.selections = {};
     builderState.editingKey = null;
 
-    builderTitleEl.textContent = `Chọn vị cho Hộp ${boxOption.boxSize} Bánh`;
+    builderTitleEl.textContent = boxType === 'choux'
+      ? `Chọn vị Su Craquelin — Hộp ${boxOption.boxSize} Bánh`
+      : `Chọn vị cho Hộp ${boxOption.boxSize} Bánh`;
     builderSubEl.textContent = `${product.name} • Giá hộp tiêu chuẩn ${formatVnd(boxOption.basePrice)}`;
     renderBoxBuilder();
     openModal(boxBuilderDialog);
@@ -777,23 +811,36 @@
     const existing = state.cart.find((item) => item.key === cartKey && item.kind === 'box');
     if (!existing) return;
 
+    const prod = PRODUCT_BY_ID.get(existing.id);
+    const boxType = existing.boxType || (prod?.boxType === 'choux' || prod?.category === 'choux' ? 'choux' : 'tart');
     builderState.productId = existing.id;
+    builderState.boxType = boxType;
     builderState.boxSize = existing.boxSize;
     builderState.basePrice = existing.basePrice;
     builderState.selections = { ...existing.selections };
     builderState.editingKey = cartKey;
 
-    builderTitleEl.textContent = `Sửa vị Hộp ${existing.boxSize} Bánh`;
+    builderTitleEl.textContent = boxType === 'choux'
+      ? `Sửa vị Hộp ${existing.boxSize} Bánh Su Craquelin`
+      : `Sửa vị Hộp ${existing.boxSize} Bánh`;
     builderSubEl.textContent = `${existing.name} • Giá hộp tiêu chuẩn ${formatVnd(existing.basePrice)}`;
     renderBoxBuilder();
     openModal(boxBuilderDialog);
   }
 
   function renderBoxBuilder() {
-    const { totalPicked, surchargeTotal } = buildCanonicalBoxDetails(builderState.selections);
+    const boxType = builderState.boxType || 'tart';
+    const flavorsList = getFlavorsForBoxType(boxType);
+    const baseSinglePrice = getBaseUnitPriceForBoxType(boxType);
+    const { totalPicked, surchargeTotal } = buildCanonicalBoxDetails(builderState.selections, boxType);
     const target = builderState.boxSize;
     const isComplete = totalPicked === target;
     const boxTotal = builderState.basePrice + surchargeTotal;
+
+    builderFlavorListEl.setAttribute(
+      'aria-label',
+      boxType === 'choux' ? `Danh sách ${flavorsList.length} vị Craquelin Choux` : `Danh sách ${flavorsList.length} vị Mini Tart`,
+    );
 
     builderCounterEl.textContent = `Đã chọn ${totalPicked}/${target} bánh`;
     builderResetBtn.disabled = totalPicked === 0;
@@ -818,10 +865,10 @@
     }
 
     builderFlavorListEl.innerHTML = '';
-    for (const flavor of TART_FLAVORS) {
+    for (const flavor of flavorsList) {
       if (flavor.available === false && !builderState.selections[flavor.id]) continue;
       const qty = Number(builderState.selections[flavor.id] || 0);
-      const surcharge = getFlavorSurcharge(flavor);
+      const surcharge = getFlavorSurcharge(flavor, baseSinglePrice);
       const row = document.createElement('div');
       row.className = `builder-flavor-row${qty > 0 ? ' is-chosen' : ''}`;
       row.dataset.flavorId = flavor.id;
@@ -867,19 +914,44 @@
     }
   }
 
+  builderAutoMixBtn.addEventListener('click', () => {
+    const boxType = builderState.boxType || 'tart';
+    const flavorsList = getFlavorsForBoxType(boxType);
+    const baseSinglePrice = getBaseUnitPriceForBoxType(boxType);
+    const available = flavorsList.filter((f) => f.available !== false);
+    const standard = available.filter((f) => getFlavorSurcharge(f, baseSinglePrice) === 0);
+    const pool = standard.length > 0 ? standard : available;
+    if (pool.length === 0) return;
+
+    const target = builderState.boxSize;
+    const nextSelections = {};
+    for (let i = 0; i < target; i += 1) {
+      const f = pool[i % pool.length];
+      nextSelections[f.id] = (nextSelections[f.id] || 0) + 1;
+    }
+    builderState.selections = nextSelections;
+    renderBoxBuilder();
+  });
+
   builderResetBtn.addEventListener('click', () => {
     builderState.selections = {};
     renderBoxBuilder();
   });
 
   builderConfirmBtn.addEventListener('click', () => {
-    const details = buildCanonicalBoxDetails(builderState.selections);
+    const boxType = builderState.boxType || 'tart';
+    const details = buildCanonicalBoxDetails(builderState.selections, boxType);
     if (details.totalPicked !== builderState.boxSize) return;
 
-    const product = PRODUCT_BY_ID.get(builderState.productId) || PRODUCT_BY_ID.get('box-tart-6-open');
-    const newKey = `box::${builderState.boxSize}::${details.signature}`;
+    const fallbackProdId = boxType === 'choux' ? 'choux-craquelin-mix' : 'box-tart-6-open';
+    const product = PRODUCT_BY_ID.get(builderState.productId) || PRODUCT_BY_ID.get(fallbackProdId);
+    const keyPrefix = boxType === 'choux' ? 'box::choux' : 'box';
+    const newKey = `${keyPrefix}::${builderState.boxSize}::${details.signature}`;
     const boxTotal = builderState.basePrice + details.surchargeTotal;
     const cleanSelections = Object.fromEntries(details.entries.map((e) => [e.flavor.id, e.qty]));
+    const boxDisplayName = boxType === 'choux'
+      ? `Hộp ${builderState.boxSize} Bánh Craquelin Choux`
+      : `Hộp Quà ${builderState.boxSize} Bánh Mini Tart`;
 
     if (builderState.editingKey) {
       const editIdx = state.cart.findIndex((i) => i.key === builderState.editingKey);
@@ -893,6 +965,8 @@
           state.cart[editIdx] = {
             ...state.cart[editIdx],
             key: newKey,
+            boxType,
+            name: boxDisplayName,
             boxSize: builderState.boxSize,
             basePrice: builderState.basePrice,
             surchargeTotal: details.surchargeTotal,
@@ -904,7 +978,7 @@
       }
       boxBuilderDialog.close();
       renderCart();
-      showToast(`Đã cập nhật vị cho Hộp ${builderState.boxSize} Bánh`);
+      showToast(`Đã cập nhật vị cho ${boxDisplayName}`);
       return;
     }
 
@@ -914,9 +988,10 @@
     } else {
       state.cart.push({
         kind: 'box',
+        boxType,
         key: newKey,
         id: product.id,
-        name: `Hộp Quà ${builderState.boxSize} Bánh Mini Tart`,
+        name: boxDisplayName,
         boxSize: builderState.boxSize,
         basePrice: builderState.basePrice,
         surchargeTotal: details.surchargeTotal,
@@ -930,7 +1005,7 @@
 
     boxBuilderDialog.close();
     renderCart();
-    showToast(`Đã thêm Hộp ${builderState.boxSize} Bánh (${formatVnd(boxTotal)})`);
+    showToast(`Đã thêm ${boxDisplayName} (${formatVnd(boxTotal)})`);
   });
 
   /* ---------- Cart Operations & Rendering ---------- */
@@ -1130,7 +1205,7 @@
       row.className = 'cart-item';
 
       if (item.kind === 'box') {
-        const details = buildCanonicalBoxDetails(item.selections);
+        const details = buildCanonicalBoxDetails(item.selections, item.boxType || 'tart');
         const breakdownStr = formatBreakdownText(details.entries, true);
         const tierNote = item.surchargeTotal > 0
           ? `Giá gốc ${formatVnd(item.basePrice)} + Phụ thu vị ${formatVnd(item.surchargeTotal)}`
@@ -1371,7 +1446,7 @@
 
     for (const item of otherItems) {
       if (item.kind === 'box') {
-        const details = buildCanonicalBoxDetails(item.selections);
+        const details = buildCanonicalBoxDetails(item.selections, item.boxType || 'tart');
         const breakdownStr = formatBreakdownText(details.entries, true);
         const surchargeNote = item.surchargeTotal > 0 ? ` - gồm phụ thu +${formatVnd(item.surchargeTotal)}/hộp` : '';
         parts.push(`${item.qty} x ${item.name} [${breakdownStr}${surchargeNote}] (${formatVnd(item.unitPrice * item.qty)})`);
