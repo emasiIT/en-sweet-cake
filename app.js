@@ -1501,7 +1501,7 @@
     const noteSentence = note ? ` Ghi chú/Lời chúc: "${note}".` : '';
     const code = `#ENN-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    Store.recordOrder({
+    const orderPayload = {
       code,
       customerName: String(fd.get('name')).trim(),
       phone: String(fd.get('phone')).trim(),
@@ -1517,7 +1517,21 @@
       subtotal,
       freeshipEligible: cakeSubtotal >= FREESHIP_THRESHOLD,
       status: 'pending',
-    });
+    };
+
+    Store.recordOrder(orderPayload);
+
+    // Fire-and-forget notification to Vercel Serverless Function (/api/order)
+    try {
+      fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderPayload),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Ignore network errors in offline/static preview
+    }
 
     confirmCodeEl.textContent = `Mã đơn đặt trước ${code}`;
     confirmTextEl.textContent =
