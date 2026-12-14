@@ -287,6 +287,7 @@
       unitPrice: 58000,
       image: 'assets/photos/xmas-lemon-orange.webp',
       hoverImage: 'assets/photos/xmas-snowman.webp',
+      containPrimary: true,
       desc: 'Hương cam chanh tươi mát kết hợp kem bơ tạo hình cây thông Noel sinh động.',
     },
   ];
@@ -917,7 +918,7 @@
 
       card.innerHTML = `
         <div class="product-thumb">
-          <img class="prod-img-primary" src="${p.image}" alt="${p.name}" loading="lazy">
+          <img class="prod-img-primary${p.containPrimary ? ' is-portrait-contain' : ''}" src="${p.image}" alt="${p.name}" loading="lazy">
           ${p.hoverImage ? `<img class="prod-img-second" src="${p.hoverImage}" alt="" aria-hidden="true" loading="lazy">` : ''}
           ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
         </div>
