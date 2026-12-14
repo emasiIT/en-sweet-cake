@@ -293,35 +293,35 @@
                 <div class="tier-row">
                   <label for="tier-1">Hộp 1 Bánh</label>
                   <div class="unit-input-wrap">
-                    <input id="tier-1" type="number" min="1000" step="1000" required>
+                    <input id="tier-1" type="text" inputmode="numeric" required>
                     <span>đ</span>
                   </div>
                 </div>
                 <div class="tier-row">
                   <label for="tier-2">Hộp 2 Bánh</label>
                   <div class="unit-input-wrap">
-                    <input id="tier-2" type="number" min="1000" step="1000" required>
+                    <input id="tier-2" type="text" inputmode="numeric" required>
                     <span>đ</span>
                   </div>
                 </div>
                 <div class="tier-row">
                   <label for="tier-4">Hộp 4 Bánh</label>
                   <div class="unit-input-wrap">
-                    <input id="tier-4" type="number" min="1000" step="1000" required>
+                    <input id="tier-4" type="text" inputmode="numeric" required>
                     <span>đ</span>
                   </div>
                 </div>
                 <div class="tier-row">
                   <label for="tier-6">Hộp 6 Bánh</label>
                   <div class="unit-input-wrap">
-                    <input id="tier-6" type="number" min="1000" step="1000" required>
+                    <input id="tier-6" type="text" inputmode="numeric" required>
                     <span>đ</span>
                   </div>
                 </div>
                 <div class="tier-row">
                   <label for="tier-9">Hộp 9 Bánh</label>
                   <div class="unit-input-wrap">
-                    <input id="tier-9" type="number" min="1000" step="1000" required>
+                    <input id="tier-9" type="text" inputmode="numeric" required>
                     <span>đ</span>
                   </div>
                 </div>
@@ -338,7 +338,7 @@
               <form id="add-flavor-form" class="add-flavor-form">
                 <input id="new-flavor-name" type="text" placeholder="Tên vị mới (VD: Ô Long Nhãn)" required>
                 <div class="unit-input-wrap unit-input-wrap--sm">
-                  <input id="new-flavor-price" type="number" min="1000" step="1000" value="54000" required aria-label="Giá 1 bánh vị mới">
+                  <input id="new-flavor-price" type="text" inputmode="numeric" value="54,000" required aria-label="Giá 1 bánh vị mới">
                   <span>đ</span>
                 </div>
                 <label class="chk-inline"><input id="new-flavor-star" type="checkbox"> Bán chạy</label>
@@ -435,7 +435,7 @@
         <div class="form-row-2">
           <div class="field">
             <label for="mo-subtotal">Tiền bánh (đ) *</label>
-            <input id="mo-subtotal" type="number" min="0" step="1000" value="300000" required>
+            <input id="mo-subtotal" type="text" inputmode="numeric" value="300,000" required>
           </div>
           <div class="field">
             <label for="mo-gift">Tag / Thiệp</label>
@@ -503,7 +503,7 @@
 
         <div id="pf-single-wrap" class="field">
           <label for="pf-unit-price">Giá bán lẻ 1 chiếc (đ) *</label>
-          <input id="pf-unit-price" type="number" min="1000" step="1000" value="54000">
+          <input id="pf-unit-price" type="text" inputmode="numeric" value="54,000">
         </div>
 
         <div id="pf-box-wrap" class="field" hidden>
@@ -519,7 +519,7 @@
 
         <div id="pf-fixed-wrap" class="field" hidden>
           <label for="pf-variants">Quy cách &amp; giá (mỗi dòng: <code>Tên quy cách | Giá</code>)</label>
-          <textarea id="pf-variants" rows="3" placeholder="Hộp 6 bánh (90,000 đ) | 90000&#10;Hộp 9 bánh (135,000 đ) | 135000"></textarea>
+          <textarea id="pf-variants" rows="3" placeholder="Hộp 6 bánh (90,000 đ) | 90,000&#10;Hộp 9 bánh (135,000 đ) | 135,000"></textarea>
         </div>
 
         <div class="form-row-2">

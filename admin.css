@@ -601,6 +601,8 @@ textarea:focus-visible {
 .admin-main {
   padding: 22px 28px 56px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 20px;
   max-width: 1440px;
   width: 100%;
@@ -680,6 +682,7 @@ textarea:focus-visible {
 
 .admin-panel-transparent {
   display: block;
+  min-width: 0;
 }
 
 .filter-bar {
@@ -1148,6 +1151,8 @@ textarea:focus-visible {
   border-radius: var(--radius);
   padding: 18px 20px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 14px;
 }
 
@@ -1196,8 +1201,22 @@ textarea:focus-visible {
   width: 146px;
 }
 
+.unit-input-wrap:focus-within {
+  border-color: var(--burgundy);
+}
+
 .unit-input-wrap--sm {
-  width: 112px;
+  width: 118px;
+}
+
+.unit-input-wrap--flavor {
+  width: 114px;
+}
+
+.unit-input-wrap--flavor input,
+.unit-input-wrap--flavor span {
+  min-height: 32px;
+  font-size: 12.5px;
 }
 
 .unit-input-wrap input {
@@ -1226,8 +1245,8 @@ textarea:focus-visible {
 }
 
 .add-flavor-form {
-  display: grid;
-  grid-template-columns: minmax(200px, 1fr) auto auto auto auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
   padding: 12px;
@@ -1237,7 +1256,7 @@ textarea:focus-visible {
 }
 
 .add-flavor-form input[type="text"] {
-  width: 100%;
+  flex: 1 1 200px;
   min-width: 0;
   min-height: 36px;
   padding: 0 10px;
@@ -1326,18 +1345,6 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-}
-
-.af-price-input {
-  width: 84px;
-  min-height: 32px;
-  padding: 0 7px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  text-align: right;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Dialogs & Empty & Toast ---------- */

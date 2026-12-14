@@ -138,6 +138,53 @@
     }, 2400);
   }
 
+  function formatPriceNumber(n) {
+    const rounded = Math.max(0, Math.round(Number(n || 0)));
+    return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function parsePriceNumber(raw, fallback = 0) {
+    const digits = String(raw ?? '').replace(/[^\d]/g, '');
+    if (!digits) return fallback;
+    const num = Number(digits);
+    return Number.isFinite(num) ? num : fallback;
+  }
+
+  function bindMoneyInput(inputEl, { min = 1000, fallback = 54000 } = {}) {
+    if (!inputEl || inputEl.dataset.moneyBound === '1') return;
+    inputEl.dataset.moneyBound = '1';
+
+    inputEl.addEventListener('input', () => {
+      const prev = inputEl.value;
+      const selStart = inputEl.selectionStart ?? prev.length;
+      const digitsBefore = prev.slice(0, selStart).replace(/[^\d]/g, '').length;
+      const rawDigits = prev.replace(/[^\d]/g, '');
+      if (!rawDigits) {
+        inputEl.value = '';
+        return;
+      }
+      const formatted = formatPriceNumber(Number(rawDigits));
+      inputEl.value = formatted;
+
+      let pos = 0;
+      let seenDigits = 0;
+      while (pos < formatted.length && seenDigits < digitsBefore) {
+        if (/\d/.test(formatted[pos])) seenDigits += 1;
+        pos += 1;
+      }
+      try {
+        inputEl.setSelectionRange(pos, pos);
+      } catch {
+        // ignore if input doesn't support selection range
+      }
+    });
+
+    inputEl.addEventListener('blur', () => {
+      const parsed = Math.max(min, parsePriceNumber(inputEl.value, fallback));
+      inputEl.value = formatPriceNumber(parsed);
+    });
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -418,7 +465,7 @@
 
   manualOrderForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const cakeSub = Math.max(0, Math.round(Number(document.getElementById('mo-subtotal').value) || 0));
+    const cakeSub = Math.max(0, Math.round(parsePriceNumber(document.getElementById('mo-subtotal').value, 0)));
     const giftSel = document.getElementById('mo-gift');
     const giftPrice = Number(giftSel.selectedOptions[0]?.dataset.price || 0);
     const created = Store.recordOrder({
@@ -441,6 +488,7 @@
 
     adminState.orders = Store.loadOrders();
     manualOrderForm.reset();
+    document.getElementById('mo-subtotal').value = formatPriceNumber(300000);
     manualOrderDialog.close();
     renderKpis();
     renderOrders();
@@ -579,7 +627,7 @@
       pfCategory.value = existing.category;
       pfMode.value = existing.orderMode;
       pfBadge.value = existing.badge || '';
-      pfUnitPrice.value = String(existing.unitPrice || 54000);
+      pfUnitPrice.value = formatPriceNumber(existing.unitPrice || 54000);
       pfImage.value = existing.image;
       pfDesc.value = existing.desc || '';
       pfInStock.checked = existing.inStock !== false;
@@ -590,12 +638,12 @@
       }
 
       pfVariants.value = (existing.variants || [])
-        .map((v) => `${v.label} | ${v.price}`)
+        .map((v) => `${v.label} | ${formatPriceNumber(v.price)}`)
         .join('\n');
     } else {
       productAdminForm.reset();
       pfMode.value = 'single';
-      pfUnitPrice.value = '54000';
+      pfUnitPrice.value = formatPriceNumber(54000);
       pfImage.value = Store.PHOTO_CHOICES[0].value;
       pfInStock.checked = true;
     }
@@ -646,7 +694,7 @@
     };
 
     if (mode === 'single') {
-      payload.unitPrice = Math.max(1000, Math.round(Number(pfUnitPrice.value) || 54000));
+      payload.unitPrice = Math.max(1000, parsePriceNumber(pfUnitPrice.value, 54000));
       payload.flavorId = existing?.flavorId || payload.id;
     } else if (mode === 'box') {
       const checkedSizes = Array.from(document.querySelectorAll('input[name="pfBoxSize"]:checked'))
@@ -659,7 +707,7 @@
         .filter(Boolean)
         .map((line) => {
           const [lbl, pr] = line.split('|').map((s) => s.trim());
-          return { label: lbl, price: Math.max(1000, Math.round(Number(pr) || 90000)) };
+          return { label: lbl, price: Math.max(1000, parsePriceNumber(pr, 90000)) };
         })
         .filter((v) => v.label);
       payload.variants = parsedVars.length > 0 ? parsedVars : [{ label: 'Hộp 6 bánh (90,000 đ)', price: 90000 }];
@@ -693,7 +741,7 @@
     const tiers = adminState.catalog.boxTiers;
     for (const size of [1, 2, 4, 6, 9]) {
       const el = document.getElementById(`tier-${size}`);
-      if (el) el.value = String(tiers[size] || Store.DEFAULT_BOX_TIERS[size]);
+      if (el) el.value = formatPriceNumber(tiers[size] || Store.DEFAULT_BOX_TIERS[size]);
     }
   }
 
@@ -701,7 +749,7 @@
     e.preventDefault();
     const updated = {};
     for (const size of [1, 2, 4, 6, 9]) {
-      updated[size] = Math.max(1000, Math.round(Number(document.getElementById(`tier-${size}`).value) || Store.DEFAULT_BOX_TIERS[size]));
+      updated[size] = Math.max(1000, parsePriceNumber(document.getElementById(`tier-${size}`).value, Store.DEFAULT_BOX_TIERS[size]));
     }
     adminState.catalog.boxTiers = updated;
     adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
@@ -730,7 +778,10 @@
           ${tagsHtml ? `<div class="af-tags">${tagsHtml}</div>` : ''}
         </div>
         <div class="af-controls">
-          <input class="af-price-input" type="number" min="1000" step="1000" value="${f.price}" aria-label="Giá ${escapeHtml(f.name)}">
+          <div class="unit-input-wrap unit-input-wrap--flavor">
+            <input class="af-price-input" type="text" inputmode="numeric" value="${formatPriceNumber(f.price)}" aria-label="Giá ${escapeHtml(f.name)}">
+            <span>đ</span>
+          </div>
           <label class="toggle-switch" title="Còn vị / Tạm hết vị">
             <input type="checkbox" class="af-avail-chk" ${avail ? 'checked' : ''} aria-label="Trạng thái còn vị ${escapeHtml(f.name)}">
           </label>
@@ -738,8 +789,11 @@
         </div>
       `;
 
-      row.querySelector('.af-price-input').addEventListener('change', (e) => {
-        f.price = Math.max(1000, Math.round(Number(e.target.value) || 54000));
+      const priceInputEl = row.querySelector('.af-price-input');
+      bindMoneyInput(priceInputEl, { min: 1000, fallback: 54000 });
+      priceInputEl.addEventListener('change', (e) => {
+        f.price = Math.max(1000, parsePriceNumber(e.target.value, 54000));
+        e.target.value = formatPriceNumber(f.price);
         adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
         renderKpis();
         showToast(`Đã cập nhật giá "${f.name}"`);
@@ -777,14 +831,14 @@
     adminState.catalog.flavors.push({
       id: `flv-${Date.now()}`,
       name,
-      price: Math.max(1000, Math.round(Number(priceInput.value) || 54000)),
+      price: Math.max(1000, parsePriceNumber(priceInput.value, 54000)),
       isStar,
       isNoel,
       available: true,
     });
     adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
     nameInput.value = '';
-    priceInput.value = '54000';
+    priceInput.value = formatPriceNumber(54000);
     document.getElementById('new-flavor-star').checked = false;
     document.getElementById('new-flavor-noel').checked = false;
 
@@ -949,14 +1003,34 @@
     }
 
     accountDialog.close();
-    applyAuthUi(Store.getAdminSession());
+    for (const size of [1, 2, 4, 6, 9]) {
+    bindMoneyInput(document.getElementById(`tier-${size}`), {
+      min: 1000,
+      fallback: Store.DEFAULT_BOX_TIERS[size],
+    });
+  }
+  bindMoneyInput(document.getElementById('new-flavor-price'), { min: 1000, fallback: 54000 });
+  bindMoneyInput(document.getElementById('mo-subtotal'), { min: 0, fallback: 300000 });
+  bindMoneyInput(pfUnitPrice, { min: 1000, fallback: 54000 });
+
+  applyAuthUi(Store.getAdminSession());
     showToast('Đã cập nhật thông tin tài khoản Admin');
   });
 
   // Live sync when storefront places an order or another tab updates session/catalog
   window.addEventListener('storage', (e) => {
     if (e.key === Store.SESSION_STORAGE_KEY || e.key === Store.AUTH_STORAGE_KEY) {
-      applyAuthUi(Store.getAdminSession());
+      for (const size of [1, 2, 4, 6, 9]) {
+    bindMoneyInput(document.getElementById(`tier-${size}`), {
+      min: 1000,
+      fallback: Store.DEFAULT_BOX_TIERS[size],
+    });
+  }
+  bindMoneyInput(document.getElementById('new-flavor-price'), { min: 1000, fallback: 54000 });
+  bindMoneyInput(document.getElementById('mo-subtotal'), { min: 0, fallback: 300000 });
+  bindMoneyInput(pfUnitPrice, { min: 1000, fallback: 54000 });
+
+  applyAuthUi(Store.getAdminSession());
       return;
     }
     if (!Store.getAdminSession()) return;
@@ -972,6 +1046,16 @@
       renderAdminFlavors();
     }
   });
+
+  for (const size of [1, 2, 4, 6, 9]) {
+    bindMoneyInput(document.getElementById(`tier-${size}`), {
+      min: 1000,
+      fallback: Store.DEFAULT_BOX_TIERS[size],
+    });
+  }
+  bindMoneyInput(document.getElementById('new-flavor-price'), { min: 1000, fallback: 54000 });
+  bindMoneyInput(document.getElementById('mo-subtotal'), { min: 0, fallback: 300000 });
+  bindMoneyInput(pfUnitPrice, { min: 1000, fallback: 54000 });
 
   applyAuthUi(Store.getAdminSession());
 })();
