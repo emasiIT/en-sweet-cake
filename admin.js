@@ -10,8 +10,27 @@
     catalog: Store.loadCatalog(),
     orders: Store.loadOrders(),
     activePanel: 'orders',
+    orderStatus: 'all',
+    productCat: 'all',
     editingProductId: null,
     activeOrderId: null,
+  };
+
+  const TRASH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+  const PANEL_META = {
+    orders: {
+      title: 'Quản lý đơn đặt trước',
+      sub: 'Đơn từ website tự động đồng bộ vào danh sách này theo thời gian thực.',
+    },
+    products: {
+      title: 'Sản phẩm bánh & Set quà',
+      sub: 'Cập nhật giá bán, ảnh bánh và trạng thái còn hàng đồng bộ ngay sang trang khách.',
+    },
+    flavors: {
+      title: 'Bảng 19 vị & Giá hộp',
+      sub: 'Quản lý giá theo cỡ hộp và trạng thái còn/hết từng vị trong Box Builder.',
+    },
   };
 
   const loginScreen = document.getElementById('admin-login-screen');
@@ -23,9 +42,19 @@
   const loginErrorEl = document.getElementById('login-error');
   const loginSubmitBtn = document.getElementById('login-submit-btn');
 
+  const adminShell = document.getElementById('admin-shell');
+  const adminSidebar = document.getElementById('admin-sidebar');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  const openSidebarBtn = document.getElementById('open-sidebar-btn');
+  const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+  const topbarTitle = document.getElementById('topbar-title');
+  const topbarSub = document.getElementById('topbar-sub');
+  const topbarActionGroups = Array.from(document.querySelectorAll('.topbar-actions'));
+
   const adminHeader = document.getElementById('admin-header');
   const adminMain = document.getElementById('admin-main');
   const adminUserPill = document.getElementById('admin-user-pill');
+  const adminUserHandle = document.getElementById('admin-user-handle');
   const openAccountBtn = document.getElementById('open-account-btn');
   const logoutBtn = document.getElementById('admin-logout-btn');
 
@@ -47,6 +76,8 @@
   };
 
   const tabPendingBadge = document.getElementById('tab-pending-badge');
+  const tabProductsBadge = document.getElementById('tab-products-badge');
+  const tabFlavorsBadge = document.getElementById('tab-flavors-badge');
   const kpiOrdersTotal = document.getElementById('kpi-orders-total');
   const kpiOrdersPending = document.getElementById('kpi-orders-pending');
   const kpiRevenue = document.getElementById('kpi-revenue');
@@ -58,13 +89,13 @@
   const ordersListEl = document.getElementById('orders-list');
   const ordersEmptyEl = document.getElementById('orders-empty');
   const orderSearchInput = document.getElementById('order-search');
-  const orderStatusFilter = document.getElementById('order-status-filter');
+  const orderStatusChipsEl = document.getElementById('order-status-chips');
   const orderDateFilter = document.getElementById('order-date-filter');
 
   const productGridEl = document.getElementById('admin-product-grid');
   const productsEmptyEl = document.getElementById('products-empty');
   const productSearchInput = document.getElementById('product-admin-search');
-  const productCatFilter = document.getElementById('product-cat-filter');
+  const productCatChipsEl = document.getElementById('product-cat-chips');
 
   const tierForm = document.getElementById('tier-pricing-form');
   const flavorListEl = document.getElementById('admin-flavor-list');
@@ -145,6 +176,8 @@
     const availFlavors = flavors.filter((f) => f.available !== false).length;
 
     tabPendingBadge.textContent = String(pendingCount);
+    if (tabProductsBadge) tabProductsBadge.textContent = String(prods.length);
+    if (tabFlavorsBadge) tabFlavorsBadge.textContent = String(flavors.length);
     kpiOrdersTotal.textContent = String(orders.length);
     kpiOrdersPending.textContent = `${pendingCount} đơn chờ xác nhận`;
     kpiRevenue.textContent = Store.formatVnd(revenue);
@@ -154,7 +187,22 @@
     kpiFlavorsActive.textContent = `${availFlavors} / ${flavors.length}`;
   }
 
-  /* ---------- Tab Navigation ---------- */
+  /* ---------- Sidebar & Tab Navigation ---------- */
+  function setSidebarOpen(open) {
+    adminSidebar.classList.toggle('is-open', open);
+    sidebarBackdrop.hidden = !open;
+    openSidebarBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  openSidebarBtn.addEventListener('click', () => setSidebarOpen(true));
+  closeSidebarBtn.addEventListener('click', () => setSidebarOpen(false));
+  sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && adminSidebar.classList.contains('is-open')) {
+      setSidebarOpen(false);
+    }
+  });
+
   function switchPanel(name) {
     adminState.activePanel = name;
     for (const btn of tabBtns) {
@@ -165,6 +213,13 @@
     for (const [k, el] of Object.entries(panels)) {
       el.hidden = k !== name;
     }
+    const meta = PANEL_META[name] || PANEL_META.orders;
+    topbarTitle.textContent = meta.title;
+    topbarSub.textContent = meta.sub;
+    for (const group of topbarActionGroups) {
+      group.hidden = group.dataset.actionsFor !== name;
+    }
+    setSidebarOpen(false);
   }
 
   for (const btn of tabBtns) {
@@ -172,9 +227,37 @@
   }
 
   /* ---------- Panel 1: Orders ---------- */
+  function renderOrderStatusChips() {
+    const counts = { all: adminState.orders.length };
+    for (const s of Store.ORDER_STATUSES) counts[s.value] = 0;
+    for (const o of adminState.orders) {
+      if (counts[o.status] !== undefined) counts[o.status] += 1;
+    }
+
+    const items = [
+      { value: 'all', label: 'Tất cả' },
+      ...Store.ORDER_STATUSES.map((s) => ({ value: s.value, label: s.label })),
+    ];
+
+    orderStatusChipsEl.innerHTML = '';
+    for (const item of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `filter-chip${adminState.orderStatus === item.value ? ' is-active' : ''}`;
+      btn.innerHTML = `<span>${escapeHtml(item.label)}</span><span class="chip-count">(${counts[item.value] || 0})</span>`;
+      btn.addEventListener('click', () => {
+        adminState.orderStatus = item.value;
+        renderOrderStatusChips();
+        renderOrders();
+      });
+      orderStatusChipsEl.appendChild(btn);
+    }
+  }
+
   function renderOrders() {
+    renderOrderStatusChips();
     const q = Store.normalizeVietnamese(orderSearchInput.value);
-    const statusFilter = orderStatusFilter.value;
+    const statusFilter = adminState.orderStatus;
     const dateFilter = orderDateFilter.value;
     const todayIso = Store.getTodayVietnamIso();
     const tomorrowIso = getTomorrowIso();
@@ -188,6 +271,8 @@
       return hay.includes(q);
     });
 
+    const tableWrap = ordersListEl.closest('.orders-table-wrap');
+    if (tableWrap) tableWrap.hidden = filtered.length === 0;
     ordersListEl.innerHTML = '';
     ordersEmptyEl.hidden = filtered.length > 0;
 
@@ -199,50 +284,51 @@
       const giftBadge = Number(ord.giftPrice || 0) > 0
         ? '<span class="pill pill-card">Thiệp +5k</span>'
         : '';
+      const noteBadge = ord.note
+        ? '<span class="pill pill-note">Có lời chúc</span>'
+        : '';
 
-      const card = document.createElement('article');
-      card.className = 'order-card';
-      card.innerHTML = `
-        <div class="order-card-top">
-          <div class="order-code-wrap">
-            <span class="order-code">${escapeHtml(ord.code)}</span>
-            <span class="pill ${stInfo.badgeClass}">${stInfo.label}</span>
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="col-code">
+          <button class="order-code-btn" type="button" data-action="detail">${escapeHtml(ord.code)}</button>
+          <span class="order-created">${escapeHtml(formatShortTime(ord.createdAt))}</span>
+        </td>
+
+        <td class="col-customer">
+          <div class="cust-primary">
+            ${escapeHtml(ord.customerName)} • <a class="cust-phone" href="tel:${escapeHtml(ord.phone)}">${escapeHtml(ord.phone)}</a>
+          </div>
+          <div class="cust-slot">Giao ${escapeHtml(ord.deliveryDate)} • ${escapeHtml(ord.slot)}</div>
+          <div class="cust-address" title="${escapeHtml(`${ord.address} (${ord.area})`)}">${escapeHtml(ord.address)} • ${escapeHtml(ord.area)}</div>
+        </td>
+
+        <td class="col-items">
+          <div class="order-summary-text" title="${escapeHtml(ord.summaryText)}">${escapeHtml(ord.summaryText)}</div>
+          <div class="order-tags-row">
             ${freeshipBadge}
             ${giftBadge}
+            ${noteBadge}
           </div>
-          <span class="order-time">Tạo lúc: ${escapeHtml(formatShortTime(ord.createdAt))}</span>
-        </div>
+        </td>
 
-        <div class="order-body-grid">
-          <div class="order-customer">
-            <strong>${escapeHtml(ord.customerName)} • <a href="tel:${escapeHtml(ord.phone)}">${escapeHtml(ord.phone)}</a></strong>
-            <div>Giao: <strong>${escapeHtml(ord.deliveryDate)}</strong> • ${escapeHtml(ord.slot)}</div>
-            <div>Khu vực: ${escapeHtml(ord.area)}</div>
-            <div>Địa chỉ: ${escapeHtml(ord.address)}</div>
-          </div>
+        <td class="col-num">
+          <div class="order-total-price">${Store.formatVnd(ord.subtotal)}</div>
+          <div class="order-gift-sub">${escapeHtml(ord.giftOption || 'Tag miễn phí')}</div>
+        </td>
 
-          <div class="order-items-col">
-            <strong>Chi tiết bánh đặt</strong>
-            <div>${escapeHtml(ord.summaryText)}</div>
-            <div>${escapeHtml(ord.giftOption || 'Tag chúc mừng miễn phí')}</div>
-            ${ord.note ? `<div class="order-note-line"><strong>Lời chúc / Ghi chú:</strong> ${escapeHtml(ord.note)}</div>` : ''}
-            ${ord.kitchenNote ? `<div class="order-note-line"><strong>Ghi chú bếp:</strong> ${escapeHtml(ord.kitchenNote)}</div>` : ''}
-          </div>
-
-          <div class="order-actions-col">
-            <div class="order-total-price">${Store.formatVnd(ord.subtotal)}</div>
-            <select class="status-select" aria-label="Đổi trạng thái đơn ${escapeHtml(ord.code)}">
+        <td class="col-actions">
+          <div class="row-action-stack">
+            <select class="status-select ${stInfo.badgeClass}" aria-label="Đổi trạng thái đơn ${escapeHtml(ord.code)}">
               ${Store.ORDER_STATUSES.map((s) => `<option value="${s.value}"${s.value === ord.status ? ' selected' : ''}>${s.label}</option>`).join('')}
             </select>
-            <div class="order-btn-row">
-              <button class="btn-sm-outline" type="button" data-action="detail">Chi tiết</button>
-              <button class="btn-danger-ghost" type="button" data-action="delete">Xóa</button>
-            </div>
+            <button class="btn-sm-outline" type="button" data-action="detail">Chi tiết</button>
+            <button class="btn-icon-danger" type="button" data-action="delete" aria-label="Xóa đơn ${escapeHtml(ord.code)}">${TRASH_SVG}</button>
           </div>
-        </div>
+        </td>
       `;
 
-      card.querySelector('.status-select').addEventListener('change', (e) => {
+      tr.querySelector('.status-select').addEventListener('change', (e) => {
         ord.status = e.target.value;
         Store.saveOrders(adminState.orders);
         renderKpis();
@@ -250,9 +336,11 @@
         showToast(`Đã cập nhật trạng thái ${ord.code}`);
       });
 
-      card.querySelector('[data-action="detail"]').addEventListener('click', () => openOrderDetail(ord.id));
+      for (const detailBtn of tr.querySelectorAll('[data-action="detail"]')) {
+        detailBtn.addEventListener('click', () => openOrderDetail(ord.id));
+      }
 
-      card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+      tr.querySelector('[data-action="delete"]').addEventListener('click', () => {
         adminState.orders = adminState.orders.filter((item) => item.id !== ord.id);
         Store.saveOrders(adminState.orders);
         renderKpis();
@@ -260,7 +348,7 @@
         showToast(`Đã xóa đơn ${ord.code}`);
       });
 
-      ordersListEl.appendChild(card);
+      ordersListEl.appendChild(tr);
     }
   }
 
@@ -408,7 +496,7 @@
 
   function renderAdminProducts() {
     const q = Store.normalizeVietnamese(productSearchInput.value);
-    const cat = productCatFilter.value;
+    const cat = adminState.productCat;
 
     const list = adminState.catalog.products.filter((p) => {
       if (cat !== 'all' && p.category !== cat) return false;
@@ -435,13 +523,13 @@
           <div class="ap-price">${getProductPriceSummary(p)}</div>
           <p class="ap-desc">${escapeHtml(p.desc)}</p>
           <div class="ap-foot">
-            <label class="switch-label">
+            <label class="toggle-switch">
               <input type="checkbox" class="ap-stock-toggle" ${inStock ? 'checked' : ''}>
               <span>Còn hàng</span>
             </label>
             <div class="order-btn-row">
               <button class="btn-sm-outline" type="button" data-op="edit">Sửa</button>
-              <button class="btn-danger-ghost" type="button" data-op="delete">Xóa</button>
+              <button class="btn-icon-danger" type="button" data-op="delete" aria-label="Xóa ${escapeHtml(p.name)}">${TRASH_SVG}</button>
             </div>
           </div>
         </div>
@@ -628,20 +716,25 @@
     flavorListEl.innerHTML = '';
 
     for (const f of flavors) {
+      const avail = f.available !== false;
       const row = document.createElement('div');
-      row.className = 'af-row';
+      row.className = `af-row${avail ? '' : ' is-unavailable'}`;
+      const tagsHtml = [
+        f.isStar ? '<span class="tag-badge tag-badge--star">Bán chạy</span>' : '',
+        f.isNoel ? '<span class="tag-badge tag-badge--noel">Mùa Noel</span>' : '',
+      ].filter(Boolean).join('');
+
       row.innerHTML = `
         <div class="af-name">
-          <strong>${escapeHtml(f.name)}</strong>
-          <span>${f.isStar ? '★ Bán chạy ' : ''}${f.isNoel ? '🎄 Mùa Noel' : ''}</span>
+          <strong title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</strong>
+          ${tagsHtml ? `<div class="af-tags">${tagsHtml}</div>` : ''}
         </div>
         <div class="af-controls">
           <input class="af-price-input" type="number" min="1000" step="1000" value="${f.price}" aria-label="Giá ${escapeHtml(f.name)}">
-          <label class="chk-inline">
-            <input type="checkbox" class="af-avail-chk" ${f.available !== false ? 'checked' : ''}>
-            <span>Còn vị</span>
+          <label class="toggle-switch" title="Còn vị / Tạm hết vị">
+            <input type="checkbox" class="af-avail-chk" ${avail ? 'checked' : ''} aria-label="Trạng thái còn vị ${escapeHtml(f.name)}">
           </label>
-          <button class="btn-danger-ghost" type="button" data-op="del-flavor">Xóa</button>
+          <button class="btn-icon-danger" type="button" data-op="del-flavor" aria-label="Xóa vị ${escapeHtml(f.name)}">${TRASH_SVG}</button>
         </div>
       `;
 
@@ -656,6 +749,7 @@
         f.available = e.target.checked;
         adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
         renderKpis();
+        renderAdminFlavors();
         showToast(`${f.name}: ${f.available ? 'Mở vị' : 'Tạm hết vị'}`);
       });
 
@@ -701,10 +795,18 @@
 
   // Wire filter events & dialog backdrop close
   orderSearchInput.addEventListener('input', renderOrders);
-  orderStatusFilter.addEventListener('change', renderOrders);
   orderDateFilter.addEventListener('change', renderOrders);
   productSearchInput.addEventListener('input', renderAdminProducts);
-  productCatFilter.addEventListener('change', renderAdminProducts);
+
+  for (const btn of productCatChipsEl.querySelectorAll('.filter-chip')) {
+    btn.addEventListener('click', () => {
+      adminState.productCat = btn.dataset.cat || 'all';
+      for (const b of productCatChipsEl.querySelectorAll('.filter-chip')) {
+        b.classList.toggle('is-active', b === btn);
+      }
+      renderAdminProducts();
+    });
+  }
 
   for (const dlg of [orderDetailDialog, manualOrderDialog, productFormDialog, accountDialog]) {
     dlg.addEventListener('click', (e) => {
@@ -729,11 +831,13 @@
   function applyAuthUi(session) {
     const loggedIn = Boolean(session);
     loginScreen.hidden = loggedIn;
+    adminShell.hidden = !loggedIn;
     adminHeader.hidden = !loggedIn;
     adminMain.hidden = !loggedIn;
 
     if (loggedIn) {
-      adminUserPill.textContent = `${session.displayName || 'Admin'} (@${session.username})`;
+      adminUserPill.textContent = session.displayName || 'Quản trị viên Énn';
+      if (adminUserHandle) adminUserHandle.textContent = `@${session.username || 'admin'}`;
       adminState.catalog = Store.loadCatalog();
       adminState.orders = Store.loadOrders();
       populatePhotoPresets();
@@ -742,6 +846,7 @@
       renderAdminProducts();
       renderTierInputs();
       renderAdminFlavors();
+      switchPanel(adminState.activePanel);
     } else {
       for (const dlg of [orderDetailDialog, manualOrderDialog, productFormDialog, accountDialog]) {
         if (dlg.open) dlg.close();

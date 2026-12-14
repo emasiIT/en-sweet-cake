@@ -57,207 +57,302 @@
     </div>
   </section>
 
-  <header id="admin-header" class="admin-header" hidden>
-    <div class="container admin-header-inner">
-      <a class="admin-brand" href="index.html" aria-label="Về trang bán hàng Énn Sweet Cake">
-        <span class="brand-mark">
-          <img src="assets/photos/logo-tart.webp" alt="Logo Énn Sweet Cake" width="38" height="38">
-        </span>
-        <span class="brand-text">
-          <strong>Énn Sweet Cake</strong>
-          <small>ADMIN • BẾP BÁNH QUẬN 11</small>
-        </span>
-      </a>
+  <!-- Authenticated Admin Workspace Shell -->
+  <div id="admin-shell" class="admin-shell" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Điều hướng quản trị">
+      <div class="sidebar-head">
+        <a class="admin-brand" href="index.html" aria-label="Về trang bán hàng Énn Sweet Cake">
+          <span class="brand-mark">
+            <img src="assets/photos/logo-tart.webp" alt="Logo Énn Sweet Cake" width="38" height="38">
+          </span>
+          <span class="brand-text">
+            <strong>Énn Sweet Cake</strong>
+            <small>BẾP BÁNH QUẬN 11</small>
+          </span>
+        </a>
+        <button id="close-sidebar-btn" class="icon-close-btn sidebar-close-btn" type="button" aria-label="Đóng menu điều hướng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-group-label">Quản lý vận hành</div>
       <nav class="admin-tabs" role="tablist" aria-label="Phân hệ quản trị">
         <button class="admin-tab is-active" type="button" role="tab" aria-selected="true" data-panel="orders">
-          Đơn đặt trước <span id="tab-pending-badge" class="tab-badge">0</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+          <span class="tab-label">Đơn đặt trước</span>
+          <span id="tab-pending-badge" class="tab-badge">0</span>
         </button>
+
         <button class="admin-tab" type="button" role="tab" aria-selected="false" data-panel="products">
-          Sản phẩm bánh
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 7h-3a2 2 0 0 1-2-2V2"/>
+            <path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/>
+            <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/>
+          </svg>
+          <span class="tab-label">Sản phẩm bánh</span>
+          <span id="tab-products-badge" class="tab-badge tab-badge--muted">15</span>
         </button>
+
         <button class="admin-tab" type="button" role="tab" aria-selected="false" data-panel="flavors">
-          Bảng 19 vị &amp; Giá hộp
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span class="tab-label">Bảng vị &amp; Giá hộp</span>
+          <span id="tab-flavors-badge" class="tab-badge tab-badge--muted">19</span>
         </button>
       </nav>
 
-      <div class="admin-header-actions">
-        <span id="admin-user-pill" class="user-pill">Admin</span>
-        <button id="open-account-btn" class="btn-outline" type="button">Đổi mật khẩu</button>
-        <a class="btn-outline" href="index.html">← Trang bán hàng</a>
-        <button id="admin-logout-btn" class="btn-danger-ghost" type="button">Đăng xuất</button>
-      </div>
-    </div>
-  </header>
+      <div class="sidebar-footer">
+        <a class="sidebar-store-link" href="index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Xem trang bán hàng</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10"/>
+          </svg>
+        </a>
 
-  <main id="admin-main" class="container admin-main" hidden>
-    <!-- KPI Overview Strip -->
-    <section class="kpi-grid" aria-label="Tổng quan hoạt động tiệm bánh">
-      <article class="kpi-card">
-        <span>Đơn đặt trước</span>
-        <strong id="kpi-orders-total">0</strong>
-        <small id="kpi-orders-pending">0 đơn chờ xác nhận</small>
-      </article>
-      <article class="kpi-card">
-        <span>Doanh thu tạm tính</span>
-        <strong id="kpi-revenue">0 đ</strong>
-        <small id="kpi-freeship-count">0 đơn đạt Freeship 600,000 đ</small>
-      </article>
-      <article class="kpi-card">
-        <span>Sản phẩm mở bán</span>
-        <strong id="kpi-products-active">0 / 0</strong>
-        <small id="kpi-products-out">0 sản phẩm tạm hết</small>
-      </article>
-      <article class="kpi-card">
-        <span>Bảng vị Mini Tart 8cm</span>
-        <strong id="kpi-flavors-active">0 / 0</strong>
-        <small>Đồng bộ trực tiếp với Box Builder</small>
-      </article>
-    </section>
-
-    <!-- Panel 1: Order Management -->
-    <section id="panel-orders" class="admin-panel" role="tabpanel">
-      <div class="panel-head">
-        <div>
-          <h1>Quản lý đơn đặt trước</h1>
-          <p>Đơn khách đặt từ website tự động lưu vào đây. Bạn có thể tạo đơn Zalo/Facebook hoặc cập nhật tiến độ làm bánh.</p>
+        <div class="sidebar-user-card">
+          <div class="user-card-row">
+            <span class="user-avatar" aria-hidden="true">É</span>
+            <div class="user-card-meta">
+              <strong id="admin-user-pill">Quản trị viên Énn</strong>
+              <small id="admin-user-handle">@admin</small>
+            </div>
+          </div>
+          <div class="user-card-actions">
+            <button id="open-account-btn" class="btn-sidebar-ghost" type="button">Đổi mật khẩu</button>
+            <button id="admin-logout-btn" class="btn-sidebar-danger" type="button">Đăng xuất</button>
+          </div>
         </div>
-        <div class="panel-head-actions">
-          <button id="export-csv-btn" class="btn-outline" type="button">Xuất CSV</button>
+      </div>
+    </aside>
+
+    <div class="admin-workspace">
+      <header id="admin-header" class="admin-topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="hamburger-btn" type="button" aria-label="Mở menu quản trị" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="topbar-heading">
+            <h1 id="topbar-title">Quản lý đơn đặt trước</h1>
+            <p id="topbar-sub">Đơn từ website tự động đồng bộ vào danh sách này theo thời gian thực.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions" data-actions-for="orders">
+          <button id="export-csv-btn" class="btn-outline" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Xuất CSV</span>
+          </button>
           <button id="new-manual-order-btn" class="btn-primary" type="button">+ Tạo đơn thủ công</button>
         </div>
-      </div>
 
-      <div class="toolbar">
-        <label class="search-box" for="order-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
-          </svg>
-          <input id="order-search" type="search" placeholder="Tìm mã #ENN-, tên khách, SĐT, địa chỉ, tên bánh...">
-        </label>
-
-        <div class="toolbar-selects">
-          <select id="order-status-filter" aria-label="Lọc theo trạng thái đơn">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="pending">Chờ xác nhận</option>
-            <option value="confirmed">Đã xác nhận</option>
-            <option value="baking">Đang làm bánh</option>
-            <option value="delivering">Đang giao app</option>
-            <option value="completed">Hoàn thành</option>
-            <option value="cancelled">Đã hủy</option>
-          </select>
-
-          <select id="order-date-filter" aria-label="Lọc theo ngày giao">
-            <option value="all">Tất cả ngày giao</option>
-            <option value="today">Giao hôm nay</option>
-            <option value="tomorrow">Giao ngày mai</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="orders-list" class="orders-list"></div>
-      <div id="orders-empty" class="empty-box" hidden>
-        <p>Chưa có đơn hàng nào khớp bộ lọc hiện tại.</p>
-      </div>
-    </section>
-
-    <!-- Panel 2: Product Management -->
-    <section id="panel-products" class="admin-panel" role="tabpanel" hidden>
-      <div class="panel-head">
-        <div>
-          <h1>Quản lý danh mục bánh &amp; set quà</h1>
-          <p>Chỉnh tên, giá bán, ảnh thật, tình trạng còn hàng hoặc thêm mẫu bánh mới — thay đổi tự đồng bộ sang trang khách hàng.</p>
-        </div>
-        <div class="panel-head-actions">
-          <button id="reset-catalog-btn" class="btn-outline" type="button">Khôi phục menu gốc</button>
+        <div class="topbar-actions" data-actions-for="products" hidden>
+          <button id="reset-catalog-btn" class="btn-outline" type="button">Khôi phục gốc</button>
           <button id="add-product-btn" class="btn-primary" type="button">+ Thêm bánh mới</button>
         </div>
-      </div>
+      </header>
 
-      <div class="toolbar">
-        <label class="search-box" for="product-admin-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
-          </svg>
-          <input id="product-admin-search" type="search" placeholder="Tìm tên bánh, mô tả, nhãn nổi bật...">
-        </label>
-
-        <div class="toolbar-selects">
-          <select id="product-cat-filter" aria-label="Lọc theo danh mục bánh">
-            <option value="all">Tất cả danh mục</option>
-            <option value="tart">Mini Tart 8cm</option>
-            <option value="giftbox">Hộp quà Tart</option>
-            <option value="choux">Craquelin Choux</option>
-            <option value="xmas">Mùa Giáng Sinh</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="admin-product-grid" class="admin-product-grid"></div>
-      <div id="products-empty" class="empty-box" hidden>
-        <p>Không tìm thấy sản phẩm phù hợp.</p>
-      </div>
-    </section>
-
-    <!-- Panel 3: Tart Flavors & Box Tier Pricing -->
-    <section id="panel-flavors" class="admin-panel" role="tabpanel" hidden>
-      <div class="panel-head">
-        <div>
-          <h1>Quản lý 19 vị Mini Tart &amp; Bảng giá hộp</h1>
-          <p>Điều chỉnh nhanh vị còn hàng, giá từng vị (hoặc phụ thu vị đặc biệt) và 5 mức giá đóng hộp tiêu chuẩn.</p>
-        </div>
-      </div>
-
-      <div class="flavors-layout">
-        <div class="card-box">
-          <h2>Bảng giá 5 cỡ hộp Mini Tart</h2>
-          <p class="card-sub">Áp dụng cho Box Builder tự chọn vị và tính giảm giá bánh lẻ tự động.</p>
-          <form id="tier-pricing-form" class="tier-form">
-            <div class="tier-row">
-              <label for="tier-1">Hộp 1 Bánh</label>
-              <input id="tier-1" type="number" min="1000" step="1000" required>
+      <main id="admin-main" class="admin-main">
+        <!-- KPI Overview Strip -->
+        <section class="kpi-grid" aria-label="Tổng quan hoạt động tiệm bánh">
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span>Đơn đặt trước</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+              </span>
             </div>
-            <div class="tier-row">
-              <label for="tier-2">Hộp 2 Bánh</label>
-              <input id="tier-2" type="number" min="1000" step="1000" required>
-            </div>
-            <div class="tier-row">
-              <label for="tier-4">Hộp 4 Bánh</label>
-              <input id="tier-4" type="number" min="1000" step="1000" required>
-            </div>
-            <div class="tier-row">
-              <label for="tier-6">Hộp 6 Bánh</label>
-              <input id="tier-6" type="number" min="1000" step="1000" required>
-            </div>
-            <div class="tier-row">
-              <label for="tier-9">Hộp 9 Bánh</label>
-              <input id="tier-9" type="number" min="1000" step="1000" required>
-            </div>
-            <button class="btn-primary btn-full" type="submit">Lưu bảng giá hộp</button>
-          </form>
-        </div>
+            <strong id="kpi-orders-total">0</strong>
+            <small id="kpi-orders-pending">0 đơn chờ xác nhận</small>
+          </article>
 
-        <div class="card-box">
-          <div class="flavors-head">
-            <div>
-              <h2>Danh sách vị trong Box Builder (<span id="flavor-count-label">19</span>)</h2>
-              <p class="card-sub">Bấm công tắc để tắt/bật vị tạm hết trong ngày.</p>
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span>Doanh thu tạm tính</span>
+              <span class="kpi-icon kpi-icon--ok" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+            </div>
+            <strong id="kpi-revenue">0 đ</strong>
+            <small id="kpi-freeship-count">0 đơn đạt Freeship 600,000 đ</small>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span>Sản phẩm mở bán</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </span>
+            </div>
+            <strong id="kpi-products-active">0 / 0</strong>
+            <small id="kpi-products-out">0 sản phẩm tạm hết</small>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span>Bảng vị Mini Tart 8cm</span>
+              <span class="kpi-icon kpi-icon--warm" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              </span>
+            </div>
+            <strong id="kpi-flavors-active">0 / 0</strong>
+            <small>Đồng bộ trực tiếp Box Builder</small>
+          </article>
+        </section>
+
+        <!-- Panel 1: Order Management -->
+        <section id="panel-orders" class="admin-panel" role="tabpanel">
+          <div class="filter-bar">
+            <div id="order-status-chips" class="chip-strip" role="group" aria-label="Lọc nhanh trạng thái đơn"></div>
+
+            <div class="filter-inputs">
+              <label class="search-box" for="order-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
+                </svg>
+                <input id="order-search" type="search" placeholder="Tìm mã đơn, tên khách, SĐT, bánh...">
+              </label>
+
+              <select id="order-date-filter" class="compact-select" aria-label="Lọc theo ngày giao">
+                <option value="all">Tất cả ngày giao</option>
+                <option value="today">Giao hôm nay</option>
+                <option value="tomorrow">Giao ngày mai</option>
+              </select>
             </div>
           </div>
 
-          <form id="add-flavor-form" class="add-flavor-form">
-            <input id="new-flavor-name" type="text" placeholder="Tên vị tart mới (VD: Trà Ô Long Nhãn)" required>
-            <input id="new-flavor-price" type="number" min="1000" step="1000" value="54000" required aria-label="Giá 1 bánh vị mới">
-            <label class="chk-inline"><input id="new-flavor-star" type="checkbox"> Bán chạy</label>
-            <label class="chk-inline"><input id="new-flavor-noel" type="checkbox"> Mùa Noel</label>
-            <button class="btn-primary" type="submit">+ Thêm vị</button>
-          </form>
+          <div class="orders-table-wrap">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Khách hàng &amp; Giao nhận</th>
+                  <th>Chi tiết bánh đặt</th>
+                  <th class="col-num">Tổng tiền</th>
+                  <th>Trạng thái &amp; Xử lý</th>
+                </tr>
+              </thead>
+              <tbody id="orders-list"></tbody>
+            </table>
+          </div>
 
-          <div id="admin-flavor-list" class="admin-flavor-list"></div>
-        </div>
-      </div>
-    </section>
-  </main>
+          <div id="orders-empty" class="empty-box" hidden>
+            <p>Chưa có đơn hàng nào khớp bộ lọc hiện tại.</p>
+          </div>
+        </section>
+
+        <!-- Panel 2: Product Management -->
+        <section id="panel-products" class="admin-panel" role="tabpanel" hidden>
+          <div class="filter-bar">
+            <div id="product-cat-chips" class="chip-strip" role="group" aria-label="Lọc theo danh mục bánh">
+              <button class="filter-chip is-active" type="button" data-cat="all">Tất cả</button>
+              <button class="filter-chip" type="button" data-cat="tart">Mini Tart 8cm</button>
+              <button class="filter-chip" type="button" data-cat="giftbox">Hộp quà Tart</button>
+              <button class="filter-chip" type="button" data-cat="choux">Craquelin Choux</button>
+              <button class="filter-chip" type="button" data-cat="xmas">Mùa Giáng Sinh</button>
+            </div>
+
+            <div class="filter-inputs">
+              <label class="search-box" for="product-admin-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
+                </svg>
+                <input id="product-admin-search" type="search" placeholder="Tìm tên bánh, mô tả, nhãn nổi bật...">
+              </label>
+            </div>
+          </div>
+
+          <div id="admin-product-grid" class="admin-product-grid"></div>
+          <div id="products-empty" class="empty-box" hidden>
+            <p>Không tìm thấy sản phẩm phù hợp.</p>
+          </div>
+        </section>
+
+        <!-- Panel 3: Tart Flavors & Box Tier Pricing -->
+        <section id="panel-flavors" class="admin-panel-transparent" role="tabpanel" hidden>
+          <div class="flavors-layout">
+            <div class="card-box card-box--sticky">
+              <div class="card-box-head">
+                <h2>Bảng giá 5 cỡ hộp Tart</h2>
+                <p class="card-sub">Áp dụng cho Box Builder tự chọn vị và giảm giá bánh lẻ.</p>
+              </div>
+              <form id="tier-pricing-form" class="tier-form">
+                <div class="tier-row">
+                  <label for="tier-1">Hộp 1 Bánh</label>
+                  <div class="unit-input-wrap">
+                    <input id="tier-1" type="number" min="1000" step="1000" required>
+                    <span>đ</span>
+                  </div>
+                </div>
+                <div class="tier-row">
+                  <label for="tier-2">Hộp 2 Bánh</label>
+                  <div class="unit-input-wrap">
+                    <input id="tier-2" type="number" min="1000" step="1000" required>
+                    <span>đ</span>
+                  </div>
+                </div>
+                <div class="tier-row">
+                  <label for="tier-4">Hộp 4 Bánh</label>
+                  <div class="unit-input-wrap">
+                    <input id="tier-4" type="number" min="1000" step="1000" required>
+                    <span>đ</span>
+                  </div>
+                </div>
+                <div class="tier-row">
+                  <label for="tier-6">Hộp 6 Bánh</label>
+                  <div class="unit-input-wrap">
+                    <input id="tier-6" type="number" min="1000" step="1000" required>
+                    <span>đ</span>
+                  </div>
+                </div>
+                <div class="tier-row">
+                  <label for="tier-9">Hộp 9 Bánh</label>
+                  <div class="unit-input-wrap">
+                    <input id="tier-9" type="number" min="1000" step="1000" required>
+                    <span>đ</span>
+                  </div>
+                </div>
+                <button class="btn-primary btn-full" type="submit">Lưu bảng giá hộp</button>
+              </form>
+            </div>
+
+            <div class="card-box">
+              <div class="card-box-head">
+                <h2>Danh sách <span id="flavor-count-label">19</span> vị trong Box Builder</h2>
+                <p class="card-sub">Chỉnh giá lẻ từng vị hoặc bật/tắt trạng thái còn hàng theo ngày.</p>
+              </div>
+
+              <form id="add-flavor-form" class="add-flavor-form">
+                <input id="new-flavor-name" type="text" placeholder="Tên vị mới (VD: Ô Long Nhãn)" required>
+                <div class="unit-input-wrap unit-input-wrap--sm">
+                  <input id="new-flavor-price" type="number" min="1000" step="1000" value="54000" required aria-label="Giá 1 bánh vị mới">
+                  <span>đ</span>
+                </div>
+                <label class="chk-inline"><input id="new-flavor-star" type="checkbox"> Bán chạy</label>
+                <label class="chk-inline"><input id="new-flavor-noel" type="checkbox"> Mùa Noel</label>
+                <button class="btn-primary" type="submit">+ Thêm vị</button>
+              </form>
+
+              <div id="admin-flavor-list" class="admin-flavor-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="admin-toast" class="toast" role="status" aria-live="polite" hidden></div>
