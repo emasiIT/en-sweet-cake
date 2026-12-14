@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Énn Sweet Cake - Mini Tart 8cm &amp; Craquelin Choux Online TP.HCM</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236B001D'/%3E%3Cpath d='M7 18h18l-1.8 6.5H8.8L7 18Z' fill='%23F5EADA'/%3E%3Cpath d='M9 18c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5' fill='%23F3E9DD' stroke='%23F5EADA' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='9.5' r='2.1' fill='%23F5EADA'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;1,500&amp;family=Montserrat:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#products">Chuyển thẳng tới cửa hàng bánh</a>
+
+  <!-- Tier 1: Shopify Announcement Bar (#060606) -->
+  <div class="announcement-bar" role="region" aria-label="Thông báo giao hàng">
+    <div class="container announcement-inner">
+      <p>Đặt trước 3–4 tiếng trong ngày • Freeship tối đa 40.000 đ cho đơn từ 600.000 đ (bán kính 13km từ Quận 11)</p>
+    </div>
+  </div>
+
+  <!-- Tier 2: Delivery Area Selector Bar -->
+  <div class="branch-bar">
+    <div class="container branch-bar-inner">
+      <button id="open-area-btn" class="branch-trigger" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9Z"/><path d="M9 21V12h6v9"/>
+        </svg>
+        <span class="branch-label">Khu vực giao hàng:</span>
+        <strong id="selected-area-label">Quận 11, TP.HCM (Bán kính 13km)</strong>
+        <svg class="branch-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tier 3: Sticky Shopify Header (Logo Left, Center Nav, Pill Search & Cart) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Mở menu danh mục" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+        </button>
+
+        <a class="brand" href="#top" aria-label="Énn Sweet Cake - Trang chủ">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+              <rect width="28" height="28" rx="6" fill="#6B001D"/>
+              <path d="M7.5 16.5h13l-1.5 5H9l-1.5-5Z" fill="#F5EADA"/>
+              <path d="M9 16.5a5 5 0 0 1 10 0" stroke="#F5EADA" stroke-width="1.6"/>
+              <circle cx="14" cy="9.2" r="1.7" fill="#F5EADA"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>ÉNN SWEET CAKE</strong>
+            <small>HANDCRAFTED BAKERY</small>
+          </span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a class="nav-link" href="#products" data-jump-cat="xmas">NOEL COLLECTION</a>
+
+        <div class="nav-dropdown">
+          <button class="nav-link nav-drop-btn" type="button" aria-expanded="false">
+            <span>MINI TART 8CM</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-drop-panel">
+            <a href="#products" data-jump-cat="tart">Tất cả vị Mini Tart 8cm</a>
+            <a href="#signature-collection">Signature bán chạy</a>
+            <a href="#menu-board">Xem bảng 15 vị &amp; giá hộp</a>
+          </div>
+        </div>
+
+        <div class="nav-dropdown">
+          <button class="nav-link nav-drop-btn" type="button" aria-expanded="false">
+            <span>HỘP QUÀ TẶNG</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-drop-panel">
+            <a href="#products" data-jump-cat="giftbox">Hộp 1 / 2 / 4 / 6 / 9 bánh</a>
+            <a href="#about">Đóng hộp thắt nơ &amp; Tag miễn phí</a>
+            <a href="#promise">Chính sách thiệp viết tay 5k</a>
+          </div>
+        </div>
+
+        <a class="nav-link" href="#products" data-jump-cat="choux">CRAQUELIN CHOUX</a>
+        <a class="nav-link" href="#menu-board">BẢNG GIÁ</a>
+        <a class="nav-link" href="#about">VỀ ÉNN</a>
+      </nav>
+
+      <div class="header-actions">
+        <form id="header-search-form" class="header-search" role="search">
+          <input id="header-search-input" type="search" placeholder="Tìm vị bánh" aria-label="Tìm vị bánh trong cửa hàng">
+          <button type="submit" aria-label="Tìm kiếm">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
+            </svg>
+          </button>
+        </form>
+
+        <a class="header-icon-link" href="tel:0935998173" aria-label="Hotline 093 599 81 73" title="Hotline 093 599 81 73">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/>
+          </svg>
+        </a>
+
+        <button id="open-cart-btn" class="cart-icon-btn" type="button" aria-label="Mở giỏ hàng đặt bánh">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M2.5 3h2.2l2.4 11.6a1.8 1.8 0 0 0 1.8 1.4h9.5a1.8 1.8 0 0 0 1.75-1.38L21.5 7H6"/>
+          </svg>
+          <span id="cart-count" class="cart-bubble">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Full-Bleed Shopify Hero Slideshow (Real Bakery Photography) -->
+    <section class="hero-slideshow" aria-label="Bộ sưu tập nổi bật Énn Sweet Cake">
+      <div class="slides-stage">
+        <article class="hero-slide is-active" data-slide="0">
+          <img class="hero-bg-img" src="assets/photos/tart-rack-assorted.webp" alt="Các vị bánh Mini Tart 8cm thủ công chụp thật trên khay của Énn Sweet Cake">
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <div class="container hero-overlay-inner">
+            <div class="hero-copy-block">
+              <span class="hero-eyebrow">PRE-ORDER ONLY • QUẬN 11, TP.HCM</span>
+              <h1>MINI TART 8CM &amp; SU KEM THỦ CÔNG ÍT NGỌT</h1>
+              <p>Đế tart bơ giòn thơm cùng 15+ vị kem trái cây, trà hoa, socola và Craquelin Choux mát lạnh — luôn làm mới mỗi khi bạn đặt trước 3–4 tiếng.</p>
+              <div class="hero-btn-row">
+                <a class="btn-cream" href="#signature-collection">KHÁM PHÁ NGAY</a>
+                <a class="btn-outline-light" href="#products">XEM TẤT CẢ VỊ</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-slide" data-slide="1">
+          <img class="hero-bg-img" src="assets/photos/box-4-6-ribbon.webp" alt="Hộp quà bánh Mini Tart cửa sổ thắt nơ lụa kèm tag Énn Sweet Cake">
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <div class="container hero-overlay-inner">
+            <div class="hero-copy-block">
+              <span class="hero-eyebrow">QUÀ TẶNG SINH NHẬT &amp; HẸN HÒ</span>
+              <h2>HỘP QUÀ THẮT NƠ LỤA TINH TẾ</h2>
+              <p>Đóng hộp cửa sổ 1, 2, 4, 6 hoặc 9 bánh mix vị tùy thích. Tặng kèm tag chúc mừng miễn phí và tùy chọn thiệp viết tay chỉ 5.000 đ.</p>
+              <div class="hero-btn-row">
+                <a class="btn-cream" href="#products" data-jump-cat="giftbox">CHỌN HỘP QUÀ</a>
+                <button id="hero-sheet-btn" class="btn-outline-light" type="button">XEM BẢNG GIÁ GỐC</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-slide" data-slide="2">
+          <img class="hero-bg-img" src="assets/photos/xmas-snowman.webp" alt="Bộ sưu tập Mini Tart Giáng Sinh hình người tuyết của Énn Sweet Cake">
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <div class="container hero-overlay-inner">
+            <div class="hero-copy-block">
+              <span class="hero-eyebrow">BỘ SƯU TẬP MÙA LỄ</span>
+              <h2>TART GIÁNG SINH PHIÊN BẢN GIỚI HẠN</h2>
+              <p>4 hương vị lễ hội ngọt dịu: Choco Caramel, Matcha Dâu, Lựu Socola Trắng và Chanh Kem Bơ Cam tạo hình cây thông — người tuyết.</p>
+              <div class="hero-btn-row">
+                <a class="btn-cream" href="#products" data-jump-cat="xmas">ĐẶT BST NOEL</a>
+                <a class="btn-outline-light" href="#signature-collection">XEM BEST-SELLER</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="hero-controls">
+        <div class="container hero-controls-inner">
+          <div class="slide-dots" role="tablist" aria-label="Chọn slide giới thiệu">
+            <button class="slide-dot is-active" type="button" data-goto="0" aria-label="Slide 1"></button>
+            <button class="slide-dot" type="button" data-goto="1" aria-label="Slide 2"></button>
+            <button class="slide-dot" type="button" data-goto="2" aria-label="Slide 3"></button>
+          </div>
+          <div class="slide-nav-right">
+            <span id="slide-counter" class="slide-counter">1 / 3</span>
+            <span class="slide-track" aria-hidden="true"><span id="slide-track-fill" class="slide-track-fill"></span></span>
+            <button id="slide-prev-btn" class="circle-arrow circle-arrow--light" type="button" aria-label="Slide trước">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="slide-next-btn" class="circle-arrow circle-arrow--light" type="button" aria-label="Slide tiếp theo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Burgundy Marquee Trust Strip -->
+    <div class="marquee-strip" aria-label="Điểm nổi bật Énn Sweet Cake">
+      <div class="marquee-track">
+        <span>100% ĐỀ XUẤT TRÊN FACEBOOK (17 ĐÁNH GIÁ 5★)</span>
+        <span>•</span>
+        <span>15+ VỊ MINI TART 8CM &amp; 6 VỊ CRAQUELIN CHOUX</span>
+        <span>•</span>
+        <span>BÁNH LÀM MỚI KHI ĐẶT TRƯỚC 3–4 TIẾNG</span>
+        <span>•</span>
+        <span>FREESHIP TỐI ĐA 40.000 Đ ĐƠN TỪ 600.000 Đ (13KM)</span>
+        <span>•</span>
+        <span aria-hidden="true">100% ĐỀ XUẤT TRÊN FACEBOOK (17 ĐÁNH GIÁ 5★)</span>
+        <span aria-hidden="true">•</span>
+        <span aria-hidden="true">15+ VỊ MINI TART 8CM &amp; 6 VỊ CRAQUELIN CHOUX</span>
+        <span aria-hidden="true">•</span>
+        <span aria-hidden="true">BÁNH LÀM MỚI KHI ĐẶT TRƯỚC 3–4 TIẾNG</span>
+        <span aria-hidden="true">•</span>
+        <span aria-hidden="true">FREESHIP TỐI ĐA 40.000 Đ ĐƠN TỪ 600.000 Đ (13KM)</span>
+      </div>
+    </div>
+
+    <!-- 3. Featured Collection Carousel (Shopify Signature 4-Column Horizontal Carousel) -->
+    <section id="signature-collection" class="section-white signature-section">
+      <div class="container">
+        <header class="center-heading">
+          <h2>SIGNATURE COLLECTION</h2>
+          <p>Những dòng bánh tart 8cm, hộp quà thắt nơ và su kem được đặt nhiều nhất tại bếp Énn</p>
+        </header>
+
+        <div id="signature-carousel" class="carousel-track" role="region" aria-label="Bộ sưu tập Signature"></div>
+
+        <div class="carousel-footer">
+          <div class="carousel-progress" aria-hidden="true">
+            <div id="carousel-progress-fill" class="carousel-progress-fill"></div>
+          </div>
+          <div class="carousel-arrows">
+            <button id="car-prev-btn" class="circle-arrow" type="button" aria-label="Xem các bánh trước">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="car-next-btn" class="circle-arrow" type="button" aria-label="Xem các bánh tiếp theo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Editorial Brand Story Split ("VỀ ÉNN SWEET CAKE") -->
+    <section id="about" class="section-white about-section">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <h2>VỀ ÉNN SWEET CAKE</h2>
+          <span class="about-sub">THE ART OF LESS-SWEET CRAFT</span>
+          <p>
+            Xuất phát từ căn bếp nhỏ tại Quận 11, Énn Sweet Cake theo đuổi những chiếc bánh Tart 8cm và Su kem Craquelin ít ngọt, giữ trọn vị kem béo dịu thanh mát từ trái cây tươi, trà hoa lài và socola nguyên chất.
+          </p>
+          <p>
+            Bánh không làm trữ sẵn qua ngày. Mỗi đơn đặt trước 3–4 tiếng đều được nướng mới, đóng hộp cửa sổ thắt nơ ruy băng lụa kèm tag chúc mừng để bạn gửi tặng thật chỉn chu.
+          </p>
+          <button id="open-sheet-btn" class="btn-outline-burgundy" type="button">XEM ẢNH MENU GỐC</button>
+        </div>
+
+        <figure class="about-photo-card">
+          <img src="assets/photos/tart-yogurt-luu-matcha.webp" alt="Ảnh thật bánh Mini Tart Yogurt Lựu và Trà Xanh của Énn Sweet Cake" loading="lazy">
+        </figure>
+        <figure class="about-photo-card">
+          <img src="assets/photos/choux-tray-assorted.webp" alt="Ảnh thật khay bánh su kem vỏ giòn Craquelin Choux 6 vị của Énn Sweet Cake" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5. Occasions & Categories Grid (4 Equal 1:1 Squares) -->
+    <section class="section-white categories-section">
+      <div class="container">
+        <header class="center-heading">
+          <h2>BÁNH &amp; QUÀ TẶNG CHO MỌI DỊP Ý NGHĨA</h2>
+          <p>Dù là sinh nhật, hẹn hò cà phê hay tiệc trà văn phòng, hãy chọn dòng bánh phù hợp cùng Énn Sweet Cake.</p>
+        </header>
+
+        <div class="categories-grid">
+          <a class="category-card" href="#products" data-jump-cat="tart">
+            <div class="category-media">
+              <img src="assets/photos/tart-flatlay-15.webp" alt="15 vị bánh Mini Tart 8cm thật của Énn Sweet Cake" loading="lazy">
+            </div>
+            <h3>MINI TART 8CM</h3>
+            <p>15 vị kem ít ngọt • Đế bơ giòn</p>
+          </a>
+
+          <a class="category-card" href="#products" data-jump-cat="giftbox">
+            <div class="category-media">
+              <img src="assets/photos/box-6-open-tag.webp" alt="Hộp quà 6 bánh Mini Tart mở nắp kèm tag đám mây Énn" loading="lazy">
+            </div>
+            <h3>HỘP QUÀ TẶNG</h3>
+            <p>Hộp 1, 2, 4, 6, 9 • Thắt nơ lụa</p>
+          </a>
+
+          <a class="category-card" href="#products" data-jump-cat="choux">
+            <div class="category-media">
+              <img src="assets/photos/choux-box-6.webp" alt="Hộp 6 bánh Su Kem Craquelin Mix vị của Énn Sweet Cake" loading="lazy">
+            </div>
+            <h3>CRAQUELIN CHOUX</h3>
+            <p>6 vị nhân kem mát lạnh • Set 6/9/12</p>
+          </a>
+
+          <a class="category-card" href="#products" data-jump-cat="xmas">
+            <div class="category-media">
+              <img src="assets/photos/xmas-lemon-orange.webp" alt="Bánh Tart Chanh Kem Bơ Cam bộ sưu tập Giáng Sinh Énn" loading="lazy">
+            </div>
+            <h3>BST GIÁNG SINH</h3>
+            <p>4 vị giới hạn mùa lễ • Tạo hình Noel</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Complete Interactive Catalog Section (Real Photos + Variants + Filter) -->
+    <section id="products" class="section-white catalog-section">
+      <div class="container">
+        <header class="center-heading">
+          <h2>CỬA HÀNG ĐẶT BÁNH ONLINE</h2>
+          <p>Toàn bộ 15 sản phẩm chụp thật 100% tại bếp Énn. Chọn quy cách hộp và thêm ngay vào giỏ đặt trước.</p>
+        </header>
+
+        <div class="catalog-toolbar">
+          <div class="category-tabs" role="tablist" aria-label="Lọc theo dòng bánh">
+            <button class="cat-tab is-active" type="button" role="tab" aria-selected="true" data-cat="all">Tất cả (15)</button>
+            <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="tart">Mini Tart 8cm</button>
+            <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="giftbox">Hộp quà Tart</button>
+            <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="choux">Craquelin Choux</button>
+            <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="xmas">Mùa Giáng Sinh</button>
+          </div>
+
+          <div class="filter-tools">
+            <label class="search-pill" for="product-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
+              </svg>
+              <input id="product-search" type="search" placeholder="Tìm vị bánh (matcha, khoai môn, su kem...)" aria-label="Tìm vị bánh">
+            </label>
+            <select id="product-sort" class="sort-select" aria-label="Sắp xếp sản phẩm">
+              <option value="featured">Sắp xếp: Nổi bật</option>
+              <option value="price-asc">Giá: Thấp đến cao</option>
+              <option value="price-desc">Giá: Cao đến thấp</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="product-grid" class="product-grid" aria-live="polite"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p>Không tìm thấy bánh phù hợp với từ khóa của bạn.</p>
+          <button id="reset-filters-btn" class="btn-outline-burgundy" type="button">Xem tất cả 15 sản phẩm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Brand Promise Section (#F3E9DD Warm Cream) -->
+    <section id="promise" class="section-cream promise-section">
+      <div class="container">
+        <header class="center-heading">
+          <h2>LỜI HỨA CỦA ÉNN SWEET CAKE</h2>
+        </header>
+
+        <div class="promise-grid">
+          <div class="promise-item">
+            <div class="promise-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/><path d="M5 18l.8 2L8 20.8 5.8 21.6 5 23.5l-.8-1.9L2 20.8l2.2-.8L5 18Z"/>
+              </svg>
+            </div>
+            <h3>Làm mới khi đặt trước</h3>
+            <p>Énn không làm bánh trữ sẵn. Đơn đặt trước 3–4 tiếng giúp đế tart bơ luôn giòn thơm và lớp kem giữ độ mịn tươi nhất.</p>
+          </div>
+
+          <div class="promise-item">
+            <div class="promise-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/>
+              </svg>
+            </div>
+            <h3>Khẩu vị ít ngọt dễ dùng</h3>
+            <p>Công thức tiết giảm đường tối đa, tôn hương tự nhiên của trà lài, lựu đỏ, khoai môn, socola và cốt dừa cho cả gia đình.</p>
+          </div>
+
+          <div class="promise-item">
+            <div class="promise-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+              </svg>
+            </div>
+            <h3>Đóng hộp quà chỉnh chu</h3>
+            <p>Mỗi hộp đều thắt nơ ruy băng, tặng kèm tag chúc mừng miễn phí (hoặc thiệp viết tay 5.000 đ) và giao nhanh bán kính 13km.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Burgundy Marquee Strip 2 -->
+    <div class="marquee-strip" aria-hidden="true">
+      <div class="marquee-track">
+        <span>FREE TAG CHÚC MỪNG CHO MỌI HỘP QUÀ</span>
+        <span>•</span>
+        <span>THIỆP VIẾT TAY CHỈ 5.000 Đ</span>
+        <span>•</span>
+        <span>NHẬN ĐƠN 07:30 – 20:00 MỖI NGÀY</span>
+        <span>•</span>
+        <span>HOTLINE / ZALO: 093 599 81 73</span>
+        <span>•</span>
+        <span>FREE TAG CHÚC MỪNG CHO MỌI HỘP QUÀ</span>
+        <span>•</span>
+        <span>THIỆP VIẾT TAY CHỈ 5.000 Đ</span>
+        <span>•</span>
+        <span>NHẬN ĐƠN 07:30 – 20:00 MỖI NGÀY</span>
+        <span>•</span>
+        <span>HOTLINE / ZALO: 093 599 81 73</span>
+      </div>
+    </div>
+
+    <!-- 9. Complete Menu Board & Real Price Sheet -->
+    <section id="menu-board" class="section-white menu-board-section">
+      <div class="container menu-board-grid">
+        <div class="menu-board-copy">
+          <h2>BẢNG GIÁ &amp; ĐẦY ĐỦ CÁC VỊ BÁNH</h2>
+          <p class="menu-board-sub">Bạn có thể chọn mix vị tùy thích trong mỗi hộp 2, 4, 6 hoặc 9 bánh (hoặc Set Su Mix 6, 9, 12 bánh).</p>
+
+          <div class="menu-panel">
+            <h3>15 vị Mini Tart 8cm &amp; 4 vị Giáng Sinh</h3>
+            <ul class="flavor-chips">
+              <li class="is-star">Yogurt Lựu &amp; Trà Xanh</li>
+              <li class="is-star">Trà Xanh - Phúc Bồn Tử</li>
+              <li class="is-star">Dừa - Khoai Môn</li>
+              <li class="is-star">Choco Coffee Mascapone</li>
+              <li class="is-star">Trứng Muối - Phô Mai</li>
+              <li class="is-star">Trà Lài - Vải</li>
+              <li>Khoai Lang - Vanilla</li>
+              <li>Mochi - Đậu Nành</li>
+              <li>Choco Đậu Phộng</li>
+              <li>Việt Quất Nướng</li>
+              <li>Dâu - Ổi Hồng</li>
+              <li>Trà Bá Tước</li>
+              <li>Bắp Ngọt</li>
+              <li>Trà Đen - Táo</li>
+              <li>Flan Nướng</li>
+              <li class="is-xmas">Choco - Caramel (Noel)</li>
+              <li class="is-xmas">Matcha - Dâu (Noel)</li>
+              <li class="is-xmas">Lựu - Socola Trắng (Noel)</li>
+              <li class="is-xmas">Chanh - Kem Bơ Cam (Noel)</li>
+            </ul>
+            <p class="legend-note">Các vị viền đỏ rượu vang là nhóm bán chạy nhất tại Énn Sweet Cake.</p>
+          </div>
+
+          <div class="menu-panel">
+            <h3>Quy cách đóng hộp &amp; Set Craquelin Choux</h3>
+            <div class="price-table">
+              <div><span>Tart Hộp 1 Bánh</span><strong>54.000 đ</strong></div>
+              <div><span>Tart Hộp 2 Bánh</span><strong>105.000 đ</strong></div>
+              <div><span>Tart Hộp 4 Bánh</span><strong>205.000 đ</strong></div>
+              <div><span>Tart Hộp 6 Bánh</span><strong>300.000 đ</strong></div>
+              <div><span>Tart Hộp 9 Bánh</span><strong>440.000 đ</strong></div>
+              <div><span>Set Su Mix 6 / 9 / 12 bánh</span><strong>90k / 135k / 180k</strong></div>
+            </div>
+            <p class="legend-note">6 vị Choux: Kem Matcha (mộc), Phúc bồn tử (chua dịu), Kem Sữa, Cà Phê (hơi đắng), Trứng muối (béo nhẹ), Chocolate (đậm).</p>
+          </div>
+        </div>
+
+        <figure class="menu-sheet-card">
+          <img src="assets/photos/menu-tart-sheet.webp" alt="Ảnh bảng menu chính thức của Énn Sweet Cake trên Facebook" loading="lazy">
+          <figcaption>
+            <span>Menu chính thức cập nhật trên Fanpage Énn Sweet Cake</span>
+            <button id="zoom-sheet-btn" class="text-link-btn" type="button">Phóng to ảnh menu</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 10. Customer Reviews (Friendship Sticky Heading + Floating White Cards on #F3E9DD) -->
+    <section id="reviews" class="section-cream reviews-section">
+      <div class="container reviews-layout">
+        <div class="reviews-sticky-col">
+          <span class="reviews-eyebrow">100% ĐỀ XUẤT • 17 ĐÁNH GIÁ FACEBOOK</span>
+          <h2>KHÁCH NÓI VỀ ÉNN SWEET CAKE</h2>
+          <p>Những lời khen chân thật từ khách đặt bánh sinh nhật, hẹn hò cà phê và tiệc trà văn phòng tại TP.HCM.</p>
+          <a class="btn-outline-burgundy" href="https://www.facebook.com/profile.php?id=100063568509944" target="_blank" rel="noopener noreferrer">XEM THÊM TRÊN FACEBOOK</a>
+        </div>
+
+        <div class="reviews-cards-col">
+          <article class="review-card">
+            <div class="review-author">
+              <span class="review-avatar" aria-hidden="true">M</span>
+              <div>
+                <strong>Minh Thư • Quận 10</strong>
+                <span>Đặt Hộp 6 Bánh Mini Tart</span>
+              </div>
+            </div>
+            <p>"Bánh tart rất vừa miệng, ít ngọt dễ dùng không bị ngán dù phần kem béo mịn. Đóng hộp thắt nơ xinh xắn, mang đi hẹn hò cà phê hay tặng sinh nhật đều hợp."</p>
+          </article>
+
+          <article class="review-card review-card--offset">
+            <div class="review-author">
+              <span class="review-avatar" aria-hidden="true">H</span>
+              <div>
+                <strong>Hoàng Nam • Quận 5</strong>
+                <span>Đặt Set Su Mix 12 bánh</span>
+              </div>
+            </div>
+            <p>"Su kem vỏ Craquelin giòn nhẹ, nhân kem matcha với cà phê mát lạnh ăn cực cuốn. Đặt buổi sáng trước 4 tiếng là đầu giờ chiều nhận bánh còn mới tinh."</p>
+          </article>
+
+          <article class="review-card">
+            <div class="review-author">
+              <span class="review-avatar" aria-hidden="true">L</span>
+              <div>
+                <strong>Lan Anh • Tân Bình</strong>
+                <span>Đặt Hộp 9 Bánh &amp; Set Su</span>
+              </div>
+            </div>
+            <p>"Tiệm tư vấn vị rất nhiệt tình, miễn phí tag chúc mừng dễ thương. Chiều đặt 2 hộp làm tiệc trà văn phòng đạt mốc 600k được freeship rất tiện."</p>
+          </article>
+
+          <article class="review-card review-card--offset">
+            <div class="review-author">
+              <span class="review-avatar" aria-hidden="true">Q</span>
+              <div>
+                <strong>Quỳnh Như • Quận 11</strong>
+                <span>Đặt Hộp 4 Bánh Noel</span>
+              </div>
+            </div>
+            <p>"Vị Yogurt Lựu Trà Xanh và Trà Lài Vải thơm thanh, không gắt đường. Hộp cửa sổ có nơ ruy băng lụa chụp hình lên cực xinh."</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Énn Community Channels (#FFFFFF Background, Cream Action Buttons) -->
+    <section class="section-white community-section">
+      <div class="container">
+        <header class="center-heading">
+          <h2>ÉNN COMMUNITY</h2>
+          <p>Theo dõi hình ảnh bánh mới mỗi ngày và nhắn đặt bánh trực tiếp với bếp Énn Sweet Cake</p>
+        </header>
+
+        <div class="community-grid">
+          <div class="community-card">
+            <span class="comm-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </span>
+            <strong>Facebook Fanpage</strong>
+            <span>Énn Sweet Cake • 100% đề xuất</span>
+            <a class="btn-cream-sm" href="https://www.facebook.com/profile.php?id=100063568509944" target="_blank" rel="noopener noreferrer">XEM TRANG</a>
+          </div>
+
+          <div class="community-card">
+            <span class="comm-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            </span>
+            <strong>Instagram @ennsweetcake</strong>
+            <span>Ảnh bánh &amp; hộp quà mới mỗi ngày</span>
+            <a class="btn-cream-sm" href="https://www.instagram.com/ennsweetcake" target="_blank" rel="noopener noreferrer">XEM TRANG</a>
+          </div>
+
+          <div class="community-card">
+            <span class="comm-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+            </span>
+            <strong>Hotline / Zalo Đặt Gấp</strong>
+            <span>093 599 81 73 (07:30 – 20:00)</span>
+            <a class="btn-cream-sm" href="tel:0935998173">GỌI NGAY</a>
+          </div>
+
+          <div class="community-card">
+            <span class="comm-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+            </span>
+            <strong>Menu Chính Thức</strong>
+            <span>Bảng 15 vị &amp; quy cách hộp chi tiết</span>
+            <button id="comm-sheet-btn" class="btn-cream-sm" type="button">XEM MENU</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12. Burgundy Shopify Footer (#6B001D bg, #F5EADA text) -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand-col">
+        <div class="footer-logo-box">
+          <strong>ÉNN SWEET CAKE</strong>
+          <span>Online Bakery • Quận 11</span>
+        </div>
+        <p>Tiệm bánh Online TP.HCM chuyên Mini Tart 8cm &amp; Craquelin Choux Cream thủ công ít ngọt. Nhận đặt trước 3–4 tiếng mỗi ngày.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Dòng bánh nhà Énn</h3>
+        <ul>
+          <li><a href="#products" data-jump-cat="tart">Mini Tart 8cm (15+ vị)</a></li>
+          <li><a href="#products" data-jump-cat="giftbox">Hộp quà Tart 1 / 2 / 4 / 6 / 9</a></li>
+          <li><a href="#products" data-jump-cat="choux">Craquelin Choux Mix 6 vị</a></li>
+          <li><a href="#products" data-jump-cat="xmas">Bộ sưu tập Giáng Sinh</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Chính sách đặt &amp; giao</h3>
+        <ul>
+          <li><a href="#promise">Đặt trước 3–4 tiếng hoặc 1 ngày</a></li>
+          <li><a href="#menu-board">Tặng tag chúc mừng / Thiệp 5.000 đ</a></li>
+          <li><a href="#promise">Giao nhanh 13km từ Quận 11</a></li>
+          <li><a href="#promise">Freeship tối đa 40k đơn từ 600k</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Liên hệ đặt bánh</h3>
+        <ul class="footer-contact-list">
+          <li>Quận 11, TP. Hồ Chí Minh</li>
+          <li>Hotline / Zalo: <a href="tel:0935998173">093 599 81 73</a></li>
+          <li>Giờ nhận đơn: 07:30 – 20:00 (Thứ 2 – CN)</li>
+          <li>Instagram: <a href="https://www.instagram.com/ennsweetcake" target="_blank" rel="noopener noreferrer">@ennsweetcake</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2026 Énn Sweet Cake — Thủ công ít ngọt tại Quận 11, TP.HCM. Hình ảnh chụp thật 100% tại tiệm.</p>
+    </div>
+  </footer>
+
+  <!-- Floating Burgundy Quick Support / Cart FAB (matches Friendship floating bubble) -->
+  <button id="floating-order-btn" class="floating-fab" type="button" aria-label="Mở giỏ đặt bánh nhanh">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Delivery Zone Drawer Modal -->
+  <dialog id="area-dialog" class="drawer-dialog" aria-labelledby="area-dialog-title">
+    <div class="drawer-shell">
+      <div class="drawer-head">
+        <div>
+          <h2 id="area-dialog-title">Chọn khu vực nhận bánh</h2>
+          <p>Giao hỏa tốc theo app trong bán kính 13km từ Quận 11, TP.HCM</p>
+        </div>
+        <button id="close-area-btn" class="icon-close-btn" type="button" aria-label="Đóng chọn khu vực">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="area-list">
+        <button class="area-option is-selected" type="button" data-area="Quận 11, TP.HCM (Trung tâm bếp)">
+          <strong>Quận 11 (Trung tâm bếp Énn)</strong>
+          <span>Giao nhanh ~15–25 phút • Phí app nội quận tối ưu</span>
+        </button>
+        <button class="area-option" type="button" data-area="Quận 10, Quận 5, Quận 6">
+          <strong>Quận 10 • Quận 5 • Quận 6</strong>
+          <span>Trong 4–6km • Nhận bánh sau 3–4 tiếng đặt trước</span>
+        </button>
+        <button class="area-option" type="button" data-area="Quận 1, Quận 3, Phú Nhuận, Tân Bình">
+          <strong>Quận 1 • Quận 3 • Phú Nhuận • Tân Bình</strong>
+          <span>Trong 6–10km • Hỗ trợ Freeship tới 40k đơn từ 600k</span>
+        </button>
+        <button class="area-option" type="button" data-area="Bình Thạnh, Tân Phú, Quận 4, Quận 7, Gò Vấp">
+          <strong>Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp</strong>
+          <span>Trong 8–13km • Đặt trước sớm để giữ khung giờ đẹp</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Mobile Nav Drawer -->
+  <dialog id="mobile-drawer" class="drawer-dialog drawer-dialog--left" aria-label="Menu danh mục di động">
+    <div class="drawer-shell">
+      <div class="drawer-head">
+        <h2>ÉNN SWEET CAKE</h2>
+        <button id="close-mobile-btn" class="icon-close-btn" type="button" aria-label="Đóng menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <nav class="mobile-nav-list">
+        <a href="#products" data-jump-cat="xmas">Noel Collection</a>
+        <a href="#products" data-jump-cat="tart">Mini Tart 8cm (15+ vị)</a>
+        <a href="#products" data-jump-cat="giftbox">Hộp quà Tart thắt nơ</a>
+        <a href="#products" data-jump-cat="choux">Craquelin Choux Mix</a>
+        <a href="#menu-board">Bảng giá &amp; Ảnh Menu gốc</a>
+        <a href="#about">Về Énn Sweet Cake</a>
+        <a href="#reviews">Cảm nhận khách hàng</a>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Slide-Over Cart & Pre-Order Drawer -->
+  <dialog id="cart-dialog" class="drawer-dialog" aria-labelledby="cart-dialog-title">
+    <div class="drawer-shell">
+      <div class="drawer-head">
+        <div>
+          <h2 id="cart-dialog-title">Giỏ hàng &amp; Đặt bánh trước</h2>
+          <p>Làm mới mỗi ngày • Đặt trước 3–4 tiếng (hoặc 1 ngày với đơn nhiều hộp)</p>
+        </div>
+        <button id="close-cart-btn" class="icon-close-btn" type="button" aria-label="Đóng giỏ hàng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="freeship-bar">
+        <p id="freeship-text">Thêm bánh để đạt 600.000 đ nhận Freeship tối đa 40.000 đ (trong 13km).</p>
+        <div class="progress-bg" aria-hidden="true"><div id="freeship-fill" class="progress-fill"></div></div>
+      </div>
+
+      <div id="cart-items" class="cart-items"></div>
+
+      <div id="cart-empty" class="cart-empty">
+        <p>Giỏ hàng của bạn đang trống. Hãy chọn vị Mini Tart 8cm hoặc Craquelin Choux yêu thích nhé.</p>
+        <button id="browse-cakes-btn" class="btn-burgundy" type="button">CHỌN BÁNH NGAY</button>
+      </div>
+
+      <form id="checkout-form" class="checkout-form" novalidate hidden>
+        <div id="checkout-error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+          <h3>Vui lòng kiểm tra lại thông tin nhận bánh</h3>
+          <ul id="checkout-error-list"></ul>
+        </div>
+
+        <div class="checkout-gift-row">
+          <label for="cart-gift-option">Tag &amp; Thiệp kèm hộp</label>
+          <select id="cart-gift-option" name="giftOption">
+            <option value="Tag chúc mừng miễn phí" data-price="0" selected>Tag chúc mừng miễn phí (0 đ)</option>
+            <option value="Thiệp viết tay (+5.000 đ)" data-price="5000">Thiệp viết tay (+5.000 đ)</option>
+          </select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-row">
+            <label for="co-name">Họ và tên <span class="req">*</span></label>
+            <input id="co-name" name="name" type="text" required placeholder="Nguyễn Minh Anh" autocomplete="name" aria-describedby="co-name-error">
+            <p id="co-name-error" class="field-error" hidden></p>
+          </div>
+          <div class="form-row">
+            <label for="co-phone">Số điện thoại <span class="req">*</span></label>
+            <input id="co-phone" name="phone" type="tel" required placeholder="093 599 81 73" autocomplete="tel" inputmode="tel" aria-describedby="co-phone-error">
+            <p id="co-phone-error" class="field-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-row">
+            <label for="co-date">Ngày nhận bánh <span class="req">*</span></label>
+            <input id="co-date" name="date" type="date" required aria-describedby="co-date-error">
+            <p id="co-date-error" class="field-error" hidden></p>
+          </div>
+          <div class="form-row">
+            <label for="co-slot">Khung giờ nhận</label>
+            <select id="co-slot" name="slot">
+              <option value="Trong ngày (sau 3-4 tiếng)">Trong ngày (sau 3-4 tiếng)</option>
+              <option value="Sáng 09:00 - 11:30">Sáng 09:00 - 11:30</option>
+              <option value="Chiều 14:00 - 17:00" selected>Chiều 14:00 - 17:00</option>
+              <option value="Tối 17:30 - 19:30">Tối 17:30 - 19:30</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="co-address">Địa chỉ giao (trong 13km từ Quận 11) <span class="req">*</span></label>
+          <input id="co-address" name="address" type="text" required placeholder="Số nhà, tên đường, phường/quận tại TP.HCM" autocomplete="street-address" aria-describedby="co-address-error">
+          <p id="co-address-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="form-row">
+          <label for="co-note">Ghi chú vị bánh / lời chúc viết thiệp</label>
+          <input id="co-note" name="note" type="text" placeholder="VD: Mix vị ít ngọt, ghi thiệp Chúc mừng sinh nhật...">
+        </div>
+
+        <div class="cart-totals">
+          <div><span>Tạm tính bánh &amp; thiệp</span><strong id="cart-subtotal">0 đ</strong></div>
+          <div><span>Phí ship (theo app)</span><strong id="cart-ship-status">Tính theo app</strong></div>
+        </div>
+
+        <button class="btn-burgundy btn-full" type="submit">XÁC NHẬN ĐẶT BÁNH TRƯỚC</button>
+      </form>
+
+      <div id="checkout-confirm" class="checkout-confirm" tabindex="-1" hidden>
+        <div class="confirm-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          <div>
+            <h3>Đã ghi nhận đơn đặt trước</h3>
+            <span id="confirm-order-code"></span>
+          </div>
+        </div>
+        <p id="confirm-order-text"></p>
+        <div class="confirm-actions">
+          <a class="btn-outline-burgundy" href="https://www.facebook.com/profile.php?id=100063568509944" target="_blank" rel="noopener noreferrer">Nhắn Facebook Énn</a>
+          <button id="new-order-btn" class="btn-burgundy" type="button">Đặt thêm đơn mới</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Real Menu Sheet Modal -->
+  <dialog id="sheet-dialog" class="sheet-dialog" aria-labelledby="sheet-dialog-title">
+    <div class="sheet-shell">
+      <div class="drawer-head">
+        <h2 id="sheet-dialog-title">Ảnh Menu chính thức — Énn Sweet Cake</h2>
+        <button id="close-sheet-btn" class="icon-close-btn" type="button" aria-label="Đóng ảnh menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <img src="assets/photos/menu-tart-sheet.webp" alt="Menu chính thức đầy đủ 15 vị Mini Tart 8cm và bảng giá hộp của Énn Sweet Cake">
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
