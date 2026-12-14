@@ -263,6 +263,7 @@
               <button class="filter-chip" type="button" data-cat="giftbox">Hộp quà Tart</button>
               <button class="filter-chip" type="button" data-cat="choux">Craquelin Choux</button>
               <button class="filter-chip" type="button" data-cat="xmas">Mùa Giáng Sinh</button>
+              <button class="filter-chip" type="button" data-cat="__hidden__">Đang ẩn (<span id="hidden-prod-count">0</span>)</button>
             </div>
 
             <div class="filter-inputs">
@@ -574,6 +575,17 @@
           <label class="toggle-switch">
             <input id="pf-instock" type="checkbox" checked aria-label="Đang mở bán (còn hàng)">
             <span id="pf-instock-text">Đang mở bán</span>
+          </label>
+        </div>
+
+        <div class="pf-stock-box">
+          <div class="pf-stock-copy">
+            <strong>Ẩn bánh khỏi trang bán hàng</strong>
+            <span>Tạm ẩn sản phẩm khỏi khách hàng mà không cần xóa dữ liệu.</span>
+          </div>
+          <label class="toggle-switch">
+            <input id="pf-hidden" type="checkbox" aria-label="Ẩn bánh khỏi trang bán hàng">
+            <span id="pf-hidden-text">Đang hiển thị</span>
           </label>
         </div>
       </div>

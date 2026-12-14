@@ -512,7 +512,8 @@ textarea:focus-visible {
 .btn-outline,
 .btn-danger-ghost,
 .btn-sm-outline,
-.btn-icon-danger {
+.btn-icon-danger,
+.btn-icon-eye {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -568,7 +569,8 @@ textarea:focus-visible {
   color: var(--burgundy);
 }
 
-.btn-icon-danger {
+.btn-icon-danger,
+.btn-icon-eye {
   width: 34px;
   height: 34px;
   padding: 0;
@@ -576,6 +578,18 @@ textarea:focus-visible {
   background: var(--surface);
   color: var(--ink-muted);
   flex-shrink: 0;
+}
+
+.btn-icon-eye:hover {
+  border-color: var(--burgundy);
+  background: var(--burgundy-soft);
+  color: var(--burgundy);
+}
+
+.btn-icon-eye.is-hidden-state {
+  border-color: #D97706;
+  background: #FEF3C7;
+  color: #92400E;
 }
 
 .btn-icon-danger:hover {
@@ -1002,6 +1016,15 @@ textarea:focus-visible {
   opacity: 0.72;
 }
 
+.ap-card.is-hidden {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+.ap-card.is-hidden .ap-media img {
+  filter: grayscale(0.45);
+}
+
 .ap-media {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -1053,6 +1076,11 @@ textarea:focus-visible {
 .ap-status-chip.is-out {
   background: rgba(253, 242, 241, 0.96);
   color: var(--danger);
+}
+
+.ap-status-chip.is-hidden {
+  background: rgba(59, 38, 32, 0.88);
+  color: var(--surface);
 }
 
 .ap-body {

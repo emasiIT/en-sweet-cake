@@ -18,6 +18,8 @@
   };
 
   const TRASH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+  const EYE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>';
 
   const PANEL_META = {
     orders: {
@@ -97,6 +99,7 @@
   const productsEmptyEl = document.getElementById('products-empty');
   const productSearchInput = document.getElementById('product-admin-search');
   const productCatChipsEl = document.getElementById('product-cat-chips');
+  const hiddenProdCountEl = document.getElementById('hidden-prod-count');
 
   const tierForm = document.getElementById('tier-pricing-form');
   const flavorListEl = document.getElementById('admin-flavor-list');
@@ -132,6 +135,8 @@
   const pfDesc = document.getElementById('pf-desc');
   const pfInStock = document.getElementById('pf-instock');
   const pfInStockText = document.getElementById('pf-instock-text');
+  const pfHidden = document.getElementById('pf-hidden');
+  const pfHiddenText = document.getElementById('pf-hidden-text');
   const pfSingleWrap = document.getElementById('pf-single-wrap');
   const pfBoxWrap = document.getElementById('pf-box-wrap');
   const pfFixedWrap = document.getElementById('pf-fixed-wrap');
@@ -227,19 +232,25 @@
     const freeshipCount = activeOrders.filter((o) => o.freeshipEligible || Number(o.cakeSubtotal || 0) >= Store.FREESHIP_THRESHOLD).length;
 
     const prods = adminState.catalog.products;
-    const inStockProds = prods.filter((p) => p.inStock !== false).length;
+    const visibleProds = prods.filter((p) => !p.isHidden);
+    const hiddenCount = prods.length - visibleProds.length;
+    const inStockVisible = visibleProds.filter((p) => p.inStock !== false).length;
+    const outOfStockCount = visibleProds.length - inStockVisible;
     const flavors = adminState.catalog.flavors;
     const availFlavors = flavors.filter((f) => f.available !== false).length;
 
     tabPendingBadge.textContent = String(pendingCount);
-    if (tabProductsBadge) tabProductsBadge.textContent = String(prods.length);
+    if (tabProductsBadge) tabProductsBadge.textContent = String(visibleProds.length);
     if (tabFlavorsBadge) tabFlavorsBadge.textContent = String(flavors.length);
+    if (hiddenProdCountEl) hiddenProdCountEl.textContent = String(hiddenCount);
     kpiOrdersTotal.textContent = String(orders.length);
     kpiOrdersPending.textContent = `${pendingCount} đơn chờ xác nhận`;
     kpiRevenue.textContent = Store.formatVnd(revenue);
     kpiFreeshipCount.textContent = `${freeshipCount} đơn đạt Freeship 600,000 đ`;
-    kpiProductsActive.textContent = `${inStockProds} / ${prods.length}`;
-    kpiProductsOut.textContent = `${prods.length - inStockProds} sản phẩm tạm hết`;
+    kpiProductsActive.textContent = `${inStockVisible} / ${prods.length}`;
+    kpiProductsOut.textContent = hiddenCount > 0
+      ? `${outOfStockCount} tạm hết • ${hiddenCount} đang ẩn`
+      : `${outOfStockCount} sản phẩm tạm hết`;
     kpiFlavorsActive.textContent = `${availFlavors} / ${flavors.length}`;
   }
 
@@ -556,7 +567,8 @@
     const cat = adminState.productCat;
 
     const list = adminState.catalog.products.filter((p) => {
-      if (cat !== 'all' && p.category !== cat) return false;
+      if (cat === '__hidden__' && !p.isHidden) return false;
+      if (cat !== 'all' && cat !== '__hidden__' && p.category !== cat) return false;
       if (!q) return true;
       return Store.normalizeVietnamese(`${p.name} ${p.desc} ${p.badge} ${p.categoryLabel}`).includes(q);
     });
@@ -566,13 +578,16 @@
 
     for (const p of list) {
       const inStock = p.inStock !== false;
+      const isHidden = Boolean(p.isHidden);
       const modeLabel = p.orderMode === 'single' ? 'Bán lẻ 1 chiếc' : p.orderMode === 'box' ? 'Hộp tự chọn vị' : 'Set cố định';
+      const statusChipClass = isHidden ? 'is-hidden' : (inStock ? 'is-in' : 'is-out');
+      const statusChipText = isHidden ? 'Đang ẩn' : (inStock ? 'Đang bán' : 'Tạm hết');
       const card = document.createElement('article');
-      card.className = `ap-card${inStock ? '' : ' is-out'}`;
+      card.className = `ap-card${isHidden ? ' is-hidden' : (inStock ? '' : ' is-out')}`;
       card.innerHTML = `
         <div class="ap-media" data-op="change-photo" title="Bấm để thay ảnh bánh">
           <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">
-          <span class="ap-status-chip ${inStock ? 'is-in' : 'is-out'}">${inStock ? 'Đang bán' : 'Tạm hết'}</span>
+          <span class="ap-status-chip ${statusChipClass}">${statusChipText}</span>
           <span class="ap-photo-cta">Đổi ảnh</span>
         </div>
         <div class="ap-body">
@@ -586,6 +601,7 @@
               <span>Còn hàng</span>
             </label>
             <div class="order-btn-row">
+              <button class="btn-icon-eye${isHidden ? ' is-hidden-state' : ''}" type="button" data-op="toggle-hidden" title="${isHidden ? 'Hiện lại lên trang bán hàng' : 'Ẩn khỏi trang bán hàng'}" aria-label="${isHidden ? 'Hiện' : 'Ẩn'} ${escapeHtml(p.name)}">${isHidden ? EYE_OFF_SVG : EYE_SVG}</button>
               <button class="btn-sm-outline" type="button" data-op="edit">Sửa</button>
               <button class="btn-icon-danger" type="button" data-op="delete" aria-label="Xóa ${escapeHtml(p.name)}">${TRASH_SVG}</button>
             </div>
@@ -599,6 +615,14 @@
         renderKpis();
         renderAdminProducts();
         showToast(`${p.name}: ${p.inStock ? 'Mở bán' : 'Tạm hết'}`);
+      });
+
+      card.querySelector('[data-op="toggle-hidden"]').addEventListener('click', () => {
+        p.isHidden = !p.isHidden;
+        adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+        renderKpis();
+        renderAdminProducts();
+        showToast(p.isHidden ? `Đã ẩn "${p.name}" khỏi trang bán hàng` : `Đã hiện "${p.name}" lên trang bán hàng`);
       });
 
       card.querySelector('[data-op="change-photo"]').addEventListener('click', () => openProductModal(p, { focusImage: true }));
@@ -657,6 +681,12 @@
   function syncInStockText() {
     if (pfInStockText) {
       pfInStockText.textContent = pfInStock.checked ? 'Đang mở bán' : 'Tạm hết';
+    }
+  }
+
+  function syncHiddenText() {
+    if (pfHidden && pfHiddenText) {
+      pfHiddenText.textContent = pfHidden.checked ? 'Đang ẩn khỏi web' : 'Đang hiển thị';
     }
   }
 
@@ -730,6 +760,7 @@
       pfUnitPrice.value = formatPriceNumber(existing.unitPrice || 54000);
       pfDesc.value = existing.desc || '';
       pfInStock.checked = existing.inStock !== false;
+      if (pfHidden) pfHidden.checked = Boolean(existing.isHidden);
 
       if (String(existing.image || '').startsWith('data:image/')) {
         adminState.pendingUploadedImage = {
@@ -756,9 +787,11 @@
       pfUnitPrice.value = formatPriceNumber(54000);
       pfImage.value = Store.PHOTO_CHOICES[0].value;
       pfInStock.checked = true;
+      if (pfHidden) pfHidden.checked = false;
     }
 
     syncInStockText();
+    syncHiddenText();
     syncProductImagePreview();
     updateProductModeVisibility();
     productFormDialog.showModal();
@@ -769,6 +802,7 @@
 
   pfMode.addEventListener('change', updateProductModeVisibility);
   pfInStock.addEventListener('change', syncInStockText);
+  if (pfHidden) pfHidden.addEventListener('change', syncHiddenText);
 
   pfPhotoPreset.addEventListener('change', () => {
     if (pfPhotoPreset.value === '__custom__') return;
@@ -862,6 +896,7 @@
       containPrimary: existing && existing.image === finalImage ? existing.containPrimary : false,
       desc: pfDesc.value.trim(),
       inStock: pfInStock.checked,
+      isHidden: Boolean(pfHidden?.checked),
     };
 
     if (mode === 'single') {

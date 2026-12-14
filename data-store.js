@@ -504,6 +504,7 @@
       containPrimary: Boolean(raw.containPrimary),
       desc: String(raw.desc || '').trim(),
       inStock: raw.inStock !== false,
+      isHidden: Boolean(raw.isHidden),
     };
 
     if (orderMode === 'single') {

@@ -48,8 +48,11 @@
     FLAVOR_BY_ID = new Map(TART_FLAVORS.map((f) => [f.id, f]));
     PRODUCTS = initialCatalog.products;
     PRODUCT_BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
+    const visibleCount = PRODUCTS.filter((p) => !p.isHidden).length;
     const allTab = document.querySelector('.cat-tab[data-cat="all"]');
-    if (allTab) allTab.textContent = `Tất cả (${PRODUCTS.length})`;
+    if (allTab) allTab.textContent = `Tất cả (${visibleCount})`;
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    if (resetFiltersBtn) resetFiltersBtn.textContent = `Xem tất cả ${visibleCount} sản phẩm`;
     renderMenuBoardChips();
     renderSignatureCarousel();
     renderProducts();
@@ -604,7 +607,7 @@
 
   /* ---------- Signature Collection Carousel ---------- */
   function renderSignatureCarousel() {
-    const featured = PRODUCTS.slice(0, 8);
+    const featured = PRODUCTS.filter((p) => !p.isHidden).slice(0, 8);
     signatureCarouselEl.innerHTML = '';
 
     for (const p of featured) {
@@ -679,6 +682,7 @@
   function getFilteredProducts() {
     const q = normalizeVietnamese(state.search);
     const list = PRODUCTS.filter((p) => {
+      if (p.isHidden) return false;
       const catOk = state.category === 'all' || p.category === state.category;
       if (!catOk) return false;
       if (!q) return true;
