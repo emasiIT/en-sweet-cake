@@ -121,6 +121,8 @@
   const nameInput = document.getElementById('co-name');
   const phoneInput = document.getElementById('co-phone');
   const dateInput = document.getElementById('co-date');
+  const datePickerBtn = document.getElementById('co-date-picker-btn');
+  const datePickerNative = document.getElementById('co-date-picker');
   const slotSelect = document.getElementById('co-slot');
   const slotNoticeEl = document.getElementById('co-slot-notice');
   const areaSelect = document.getElementById('co-area');
@@ -198,12 +200,34 @@
     return minutesOfDay < rule.startMinutes && minutesOfDay + rule.leadMinutes <= rule.startMinutes;
   }
 
+  function isoToDisplayDate(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  }
+
+  function parseDisplayDateToIso(raw) {
+    const val = String(raw || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+    const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!m) return '';
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    const year = Number(m[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31 || year < 2020) return '';
+    const dt = new Date(Date.UTC(year, month - 1, day));
+    if (dt.getUTCFullYear() !== year || dt.getUTCMonth() + 1 !== month || dt.getUTCDate() !== day) {
+      return '';
+    }
+    return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
   function updateAvailableSlots() {
     const { todayIso } = getVietnamNow();
-    dateInput.min = todayIso;
-    if (!dateInput.value) dateInput.value = todayIso;
+    if (datePickerNative) datePickerNative.min = todayIso;
+    if (!dateInput.value.trim()) dateInput.value = isoToDisplayDate(todayIso);
 
-    const selectedDate = dateInput.value;
+    const selectedDate = parseDisplayDateToIso(dateInput.value);
+    if (datePickerNative && selectedDate) datePickerNative.value = selectedDate;
     let firstValidValue = '';
     let validCount = 0;
 
@@ -1355,8 +1379,13 @@
   /* ---------- Accessible Checkout Validation & Detailed Confirmation ---------- */
   function resetDateMin() {
     const { todayIso } = getVietnamNow();
-    dateInput.min = todayIso;
-    if (!dateInput.value) dateInput.value = todayIso;
+    if (datePickerNative) {
+      datePickerNative.min = todayIso;
+      datePickerNative.value = todayIso;
+    }
+    if (!parseDisplayDateToIso(dateInput.value)) {
+      dateInput.value = isoToDisplayDate(todayIso);
+    }
     updateAvailableSlots();
   }
 
@@ -1392,10 +1421,13 @@
         return 'Số điện thoại không hợp lệ (nhập 10 số di động hoặc số bàn 02x hợp lệ).';
       }
     } else if (el === dateInput) {
-      if (!val) return 'Vui lòng chọn ngày nhận bánh.';
-      if (val < todayIso) return 'Ngày nhận bánh không thể ở quá khứ.';
+      if (!val) return 'Vui lòng nhập ngày nhận bánh (dd/mm/yyyy).';
+      const isoDate = parseDisplayDateToIso(val);
+      if (!isoDate) return 'Ngày nhận bánh chưa đúng định dạng dd/mm/yyyy.';
+      if (isoDate < todayIso) return 'Ngày nhận bánh không thể ở quá khứ.';
     } else if (el === slotSelect) {
-      if (!isSlotValidForDate(slotSelect.value, dateInput.value)) {
+      const isoDate = parseDisplayDateToIso(dateInput.value);
+      if (!isSlotValidForDate(slotSelect.value, isoDate)) {
         return 'Khung giờ đã qua hoặc không đủ 3–4 tiếng chuẩn bị. Vui lòng chọn khung giờ khác hoặc đổi sang ngày mai.';
       }
     } else if (el === addressInput) {
@@ -1407,11 +1439,47 @@
 
   const reqFields = [nameInput, phoneInput, dateInput, slotSelect, addressInput];
 
+  dateInput.addEventListener('input', () => {
+    const digits = dateInput.value.replace(/\D/g, '').slice(0, 8);
+    let formatted = digits;
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    } else if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    }
+    if (dateInput.value !== formatted) dateInput.value = formatted;
+
+    if (formatted.length === 10) {
+      updateAvailableSlots();
+      setFieldError(dateInput, validateField(dateInput));
+      setFieldError(slotSelect, validateField(slotSelect));
+    }
+  });
+
   dateInput.addEventListener('change', () => {
     updateAvailableSlots();
     setFieldError(dateInput, validateField(dateInput));
     setFieldError(slotSelect, validateField(slotSelect));
   });
+
+  if (datePickerBtn && datePickerNative) {
+    datePickerBtn.addEventListener('click', () => {
+      if (typeof datePickerNative.showPicker === 'function') {
+        datePickerNative.showPicker();
+      } else {
+        datePickerNative.focus();
+        datePickerNative.click();
+      }
+    });
+
+    datePickerNative.addEventListener('change', () => {
+      if (!datePickerNative.value) return;
+      dateInput.value = isoToDisplayDate(datePickerNative.value);
+      updateAvailableSlots();
+      setFieldError(dateInput, validateField(dateInput));
+      setFieldError(slotSelect, validateField(slotSelect));
+    });
+  }
 
   slotSelect.addEventListener('change', () => {
     setFieldError(slotSelect, validateField(slotSelect));
@@ -1501,13 +1569,16 @@
     const noteSentence = note ? ` Ghi chú/Lời chúc: "${note}".` : '';
     const code = `#ENN-${Math.floor(1000 + Math.random() * 9000)}`;
 
+    const isoDeliveryDate = parseDisplayDateToIso(String(fd.get('date'))) || getVietnamNow().todayIso;
+    const displayDeliveryDate = isoToDisplayDate(isoDeliveryDate);
+
     const orderPayload = {
       code,
       customerName: String(fd.get('name')).trim(),
       phone: String(fd.get('phone')).trim(),
       area: chosenArea,
       address: streetAddress,
-      deliveryDate: String(fd.get('date')),
+      deliveryDate: isoDeliveryDate,
       slot: String(fd.get('slot')),
       giftOption: String(fd.get('giftOption')),
       note,
@@ -1535,7 +1606,7 @@
 
     confirmCodeEl.textContent = `Mã đơn đặt trước ${code}`;
     confirmTextEl.textContent =
-      `Cảm ơn ${String(fd.get('name')).trim()} (${String(fd.get('phone')).trim()}). Đơn gồm: ${itemsSummary} • ${String(fd.get('giftOption'))} • giao ngày ${fd.get('date')} khung ${fd.get('slot')} tại ${streetAddress} (${chosenArea}).${noteSentence} Tạm tính bánh & thiệp: ${cartSubtotalEl.textContent} (chưa gồm phí ship theo app).`;
+      `Cảm ơn ${String(fd.get('name')).trim()} (${String(fd.get('phone')).trim()}). Đơn gồm: ${itemsSummary} • ${String(fd.get('giftOption'))} • giao ngày ${displayDeliveryDate} khung ${fd.get('slot')} tại ${streetAddress} (${chosenArea}).${noteSentence} Tạm tính bánh & thiệp: ${cartSubtotalEl.textContent} (chưa gồm phí ship theo app).`;
 
     state.cart = [];
     checkoutForm.hidden = true;

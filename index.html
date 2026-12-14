@@ -745,7 +745,15 @@
         <div class="form-row-2">
           <div class="form-row">
             <label for="co-date">Ngày nhận bánh <span class="req">*</span></label>
-            <input id="co-date" name="date" type="date" required aria-describedby="co-date-error">
+            <div class="date-input-wrap">
+              <input id="co-date" name="date" type="text" inputmode="numeric" maxlength="10" required placeholder="dd/mm/yyyy" autocomplete="off" aria-describedby="co-date-error">
+              <button id="co-date-picker-btn" class="date-picker-btn" type="button" aria-label="Chọn ngày từ lịch">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+              </button>
+              <input id="co-date-picker" class="date-picker-native" type="date" tabindex="-1" aria-hidden="true">
+            </div>
             <p id="co-date-error" class="field-error" hidden></p>
           </div>
           <div class="form-row">

@@ -1995,6 +1995,47 @@ a {
   border-color: var(--danger);
 }
 
+.date-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.date-input-wrap #co-date {
+  padding-right: 38px;
+}
+
+.date-picker-btn {
+  position: absolute;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.date-picker-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--burgundy);
+}
+
+.date-picker-native {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .slot-notice {
   margin: 0;
   padding: 9px 11px;
