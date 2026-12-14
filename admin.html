@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị Énn Sweet Cake — Quản lý Bánh &amp; Đơn Đặt Trước</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F1EAE2'/%3E%3Cellipse cx='16' cy='18.5' rx='10.8' ry='7.5' fill='none' stroke='%23DDA967' stroke-width='1.3'/%3E%3Cellipse cx='16' cy='17' rx='10.5' ry='6.8' fill='%23DDA967'/%3E%3Cellipse cx='16' cy='15.5' rx='10.2' ry='6.3' fill='%235B883C'/%3E%3Cellipse cx='16' cy='14.8' rx='10.2' ry='6' fill='%23B5D88F'/%3E%3Cellipse cx='17' cy='14.8' rx='5.8' ry='3.7' fill='%238A490B'/%3E%3Cpath d='M9 11l1.2-3 2 2.2 1.2-3 1.8 2.4 1.4-2.8 1.2 3z' fill='%234B7A31'/%3E%3Ccircle cx='13.2' cy='11.8' r='2.3' fill='%23E9AF62'/%3E%3Ccircle cx='13.2' cy='11.8' r='.9' fill='%238A490B'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <a class="admin-brand" href="index.html" aria-label="Về trang bán hàng Énn Sweet Cake">
+        <span class="brand-mark">
+          <img src="assets/photos/logo-tart.webp" alt="Logo Énn Sweet Cake" width="38" height="38">
+        </span>
+        <span class="brand-text">
+          <strong>Énn Sweet Cake</strong>
+          <small>ADMIN • BẾP BÁNH QUẬN 11</small>
+        </span>
+      </a>
+
+      <nav class="admin-tabs" role="tablist" aria-label="Phân hệ quản trị">
+        <button class="admin-tab is-active" type="button" role="tab" aria-selected="true" data-panel="orders">
+          Đơn đặt trước <span id="tab-pending-badge" class="tab-badge">0</span>
+        </button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-panel="products">
+          Sản phẩm bánh
+        </button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-panel="flavors">
+          Bảng 19 vị &amp; Giá hộp
+        </button>
+      </nav>
+
+      <div class="admin-header-actions">
+        <a class="btn-outline" href="index.html">← Trang bán hàng</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- KPI Overview Strip -->
+    <section class="kpi-grid" aria-label="Tổng quan hoạt động tiệm bánh">
+      <article class="kpi-card">
+        <span>Đơn đặt trước</span>
+        <strong id="kpi-orders-total">0</strong>
+        <small id="kpi-orders-pending">0 đơn chờ xác nhận</small>
+      </article>
+      <article class="kpi-card">
+        <span>Doanh thu tạm tính</span>
+        <strong id="kpi-revenue">0 đ</strong>
+        <small id="kpi-freeship-count">0 đơn đạt Freeship 600k</small>
+      </article>
+      <article class="kpi-card">
+        <span>Sản phẩm mở bán</span>
+        <strong id="kpi-products-active">0 / 0</strong>
+        <small id="kpi-products-out">0 sản phẩm tạm hết</small>
+      </article>
+      <article class="kpi-card">
+        <span>Bảng vị Mini Tart 8cm</span>
+        <strong id="kpi-flavors-active">0 / 0</strong>
+        <small>Đồng bộ trực tiếp với Box Builder</small>
+      </article>
+    </section>
+
+    <!-- Panel 1: Order Management -->
+    <section id="panel-orders" class="admin-panel" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h1>Quản lý đơn đặt trước</h1>
+          <p>Đơn khách đặt từ website tự động lưu vào đây. Bạn có thể tạo đơn Zalo/Facebook hoặc cập nhật tiến độ làm bánh.</p>
+        </div>
+        <div class="panel-head-actions">
+          <button id="export-csv-btn" class="btn-outline" type="button">Xuất CSV</button>
+          <button id="new-manual-order-btn" class="btn-primary" type="button">+ Tạo đơn thủ công</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box" for="order-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
+          </svg>
+          <input id="order-search" type="search" placeholder="Tìm mã #ENN-, tên khách, SĐT, địa chỉ, tên bánh...">
+        </label>
+
+        <div class="toolbar-selects">
+          <select id="order-status-filter" aria-label="Lọc theo trạng thái đơn">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="pending">Chờ xác nhận</option>
+            <option value="confirmed">Đã xác nhận</option>
+            <option value="baking">Đang làm bánh</option>
+            <option value="delivering">Đang giao app</option>
+            <option value="completed">Hoàn thành</option>
+            <option value="cancelled">Đã hủy</option>
+          </select>
+
+          <select id="order-date-filter" aria-label="Lọc theo ngày giao">
+            <option value="all">Tất cả ngày giao</option>
+            <option value="today">Giao hôm nay</option>
+            <option value="tomorrow">Giao ngày mai</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="orders-list" class="orders-list"></div>
+      <div id="orders-empty" class="empty-box" hidden>
+        <p>Chưa có đơn hàng nào khớp bộ lọc hiện tại.</p>
+      </div>
+    </section>
+
+    <!-- Panel 2: Product Management -->
+    <section id="panel-products" class="admin-panel" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Quản lý danh mục bánh &amp; set quà</h1>
+          <p>Chỉnh tên, giá bán, ảnh thật, tình trạng còn hàng hoặc thêm mẫu bánh mới — thay đổi tự đồng bộ sang trang khách hàng.</p>
+        </div>
+        <div class="panel-head-actions">
+          <button id="reset-catalog-btn" class="btn-outline" type="button">Khôi phục menu gốc</button>
+          <button id="add-product-btn" class="btn-primary" type="button">+ Thêm bánh mới</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box" for="product-admin-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/>
+          </svg>
+          <input id="product-admin-search" type="search" placeholder="Tìm tên bánh, mô tả, nhãn nổi bật...">
+        </label>
+
+        <div class="toolbar-selects">
+          <select id="product-cat-filter" aria-label="Lọc theo danh mục bánh">
+            <option value="all">Tất cả danh mục</option>
+            <option value="tart">Mini Tart 8cm</option>
+            <option value="giftbox">Hộp quà Tart</option>
+            <option value="choux">Craquelin Choux</option>
+            <option value="xmas">Mùa Giáng Sinh</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="admin-product-grid" class="admin-product-grid"></div>
+      <div id="products-empty" class="empty-box" hidden>
+        <p>Không tìm thấy sản phẩm phù hợp.</p>
+      </div>
+    </section>
+
+    <!-- Panel 3: Tart Flavors & Box Tier Pricing -->
+    <section id="panel-flavors" class="admin-panel" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Quản lý 19 vị Mini Tart &amp; Bảng giá hộp</h1>
+          <p>Điều chỉnh nhanh vị còn hàng, giá từng vị (hoặc phụ thu vị đặc biệt) và 5 mức giá đóng hộp tiêu chuẩn.</p>
+        </div>
+      </div>
+
+      <div class="flavors-layout">
+        <div class="card-box">
+          <h2>Bảng giá 5 cỡ hộp Mini Tart</h2>
+          <p class="card-sub">Áp dụng cho Box Builder tự chọn vị và tính giảm giá bánh lẻ tự động.</p>
+          <form id="tier-pricing-form" class="tier-form">
+            <div class="tier-row">
+              <label for="tier-1">Hộp 1 Bánh</label>
+              <input id="tier-1" type="number" min="1000" step="1000" required>
+            </div>
+            <div class="tier-row">
+              <label for="tier-2">Hộp 2 Bánh</label>
+              <input id="tier-2" type="number" min="1000" step="1000" required>
+            </div>
+            <div class="tier-row">
+              <label for="tier-4">Hộp 4 Bánh</label>
+              <input id="tier-4" type="number" min="1000" step="1000" required>
+            </div>
+            <div class="tier-row">
+              <label for="tier-6">Hộp 6 Bánh</label>
+              <input id="tier-6" type="number" min="1000" step="1000" required>
+            </div>
+            <div class="tier-row">
+              <label for="tier-9">Hộp 9 Bánh</label>
+              <input id="tier-9" type="number" min="1000" step="1000" required>
+            </div>
+            <button class="btn-primary btn-full" type="submit">Lưu bảng giá hộp</button>
+          </form>
+        </div>
+
+        <div class="card-box">
+          <div class="flavors-head">
+            <div>
+              <h2>Danh sách vị trong Box Builder (<span id="flavor-count-label">19</span>)</h2>
+              <p class="card-sub">Bấm công tắc để tắt/bật vị tạm hết trong ngày.</p>
+            </div>
+          </div>
+
+          <form id="add-flavor-form" class="add-flavor-form">
+            <input id="new-flavor-name" type="text" placeholder="Tên vị tart mới (VD: Trà Ô Long Nhãn)" required>
+            <input id="new-flavor-price" type="number" min="1000" step="1000" value="54000" required aria-label="Giá 1 bánh vị mới">
+            <label class="chk-inline"><input id="new-flavor-star" type="checkbox"> Bán chạy</label>
+            <label class="chk-inline"><input id="new-flavor-noel" type="checkbox"> Mùa Noel</label>
+            <button class="btn-primary" type="submit">+ Thêm vị</button>
+          </form>
+
+          <div id="admin-flavor-list" class="admin-flavor-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="admin-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Order Detail Modal -->
+  <dialog id="order-detail-dialog" class="admin-dialog" aria-labelledby="order-detail-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <div>
+          <h2 id="order-detail-title">Chi tiết đơn đặt trước</h2>
+          <p id="order-detail-sub"></p>
+        </div>
+        <button id="close-order-detail-btn" class="icon-close-btn" type="button" aria-label="Đóng chi tiết đơn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="order-detail-body" class="dialog-body"></div>
+      <div class="dialog-foot">
+        <button id="copy-order-detail-btn" class="btn-outline" type="button">Sao chép cho shipper</button>
+        <button id="save-order-detail-btn" class="btn-primary" type="button">Lưu ghi chú bếp</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Manual Order Modal -->
+  <dialog id="manual-order-dialog" class="admin-dialog" aria-labelledby="manual-order-title">
+    <form id="manual-order-form" class="dialog-shell">
+      <div class="dialog-head">
+        <div>
+          <h2 id="manual-order-title">Tạo đơn đặt trước thủ công</h2>
+          <p>Ghi nhận nhanh đơn từ Facebook / Zalo vào danh sách bếp.</p>
+        </div>
+        <button id="close-manual-order-btn" class="icon-close-btn" type="button" aria-label="Đóng tạo đơn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body form-stack">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="mo-name">Tên khách hàng *</label>
+            <input id="mo-name" type="text" required placeholder="Chị Lan / Anh Minh">
+          </div>
+          <div class="field">
+            <label for="mo-phone">Số điện thoại *</label>
+            <input id="mo-phone" type="tel" required placeholder="0935998173">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="mo-date">Ngày giao *</label>
+            <input id="mo-date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="mo-slot">Khung giờ *</label>
+            <select id="mo-slot">
+              <option value="Trong ngày (sau 3-4 tiếng)">Trong ngày (sau 3-4 tiếng)</option>
+              <option value="Sáng 09:00 - 11:30">Sáng 09:00 - 11:30</option>
+              <option value="Chiều 14:00 - 17:00" selected>Chiều 14:00 - 17:00</option>
+              <option value="Tối 17:30 - 19:30">Tối 17:30 - 19:30</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mo-area">Khu vực giao</label>
+          <select id="mo-area">
+            <option value="Quận 11, TP.HCM (Trung tâm bếp)">Quận 11, TP.HCM (Trung tâm bếp)</option>
+            <option value="Quận 10 • Quận 5 • Quận 6">Quận 10 • Quận 5 • Quận 6</option>
+            <option value="Quận 1 • Quận 3 • Phú Nhuận • Tân Bình">Quận 1 • Quận 3 • Phú Nhuận • Tân Bình</option>
+            <option value="Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp">Bình Thạnh • Tân Phú • Quận 4 • Quận 7 • Gò Vấp</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mo-address">Địa chỉ giao *</label>
+          <input id="mo-address" type="text" required placeholder="Số nhà, đường, phường, quận...">
+        </div>
+        <div class="field">
+          <label for="mo-items">Chi tiết bánh &amp; vị *</label>
+          <textarea id="mo-items" rows="2" required placeholder="VD: Hộp 6 bánh Tart (2 Yogurt Lựu, 2 Trà Lài, 2 Khoai Môn)"></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="mo-subtotal">Tiền bánh (đ) *</label>
+            <input id="mo-subtotal" type="number" min="0" step="1000" value="300000" required>
+          </div>
+          <div class="field">
+            <label for="mo-gift">Tag / Thiệp</label>
+            <select id="mo-gift">
+              <option value="Tag chúc mừng miễn phí" data-price="0">Tag chúc mừng miễn phí (0 đ)</option>
+              <option value="Thiệp viết tay (+5.000 đ)" data-price="5000">Thiệp viết tay (+5.000 đ)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mo-note">Ghi chú / Lời chúc</label>
+          <input id="mo-note" type="text" placeholder="Lời chúc viết tag hoặc dặn dò shipper">
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button id="cancel-manual-order-btn" class="btn-outline" type="button">Hủy</button>
+        <button class="btn-primary" type="submit">Lưu đơn đặt trước</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / Edit Product Modal -->
+  <dialog id="product-form-dialog" class="admin-dialog" aria-labelledby="product-form-title">
+    <form id="product-admin-form" class="dialog-shell">
+      <div class="dialog-head">
+        <div>
+          <h2 id="product-form-title">Chỉnh sửa thông tin bánh</h2>
+          <p>Cập nhật trực tiếp lên menu khách hàng &amp; giỏ hàng.</p>
+        </div>
+        <button id="close-product-form-btn" class="icon-close-btn" type="button" aria-label="Đóng biểu mẫu bánh">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body form-stack">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="pf-name">Tên bánh / Set quà *</label>
+            <input id="pf-name" type="text" required placeholder="Mini Tart Matcha Dâu">
+          </div>
+          <div class="field">
+            <label for="pf-category">Danh mục *</label>
+            <select id="pf-category">
+              <option value="tart">Mini Tart 8cm</option>
+              <option value="giftbox">Hộp quà Tart</option>
+              <option value="choux">Craquelin Choux</option>
+              <option value="xmas">Mùa Giáng Sinh</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="pf-mode">Kiểu bán *</label>
+            <select id="pf-mode">
+              <option value="single">Bánh bán lẻ 1 chiếc</option>
+              <option value="box">Hộp tự chọn vị (Box Builder)</option>
+              <option value="fixed">Set hộp cố định (như Choux)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pf-badge">Nhãn nổi bật</label>
+            <input id="pf-badge" type="text" placeholder="VD: Bán chạy, Vị mới, Signature Box">
+          </div>
+        </div>
+
+        <div id="pf-single-wrap" class="field">
+          <label for="pf-unit-price">Giá bán lẻ 1 chiếc (đ) *</label>
+          <input id="pf-unit-price" type="number" min="1000" step="1000" value="54000">
+        </div>
+
+        <div id="pf-box-wrap" class="field" hidden>
+          <label>Các cỡ hộp hỗ trợ trong Box Builder</label>
+          <div class="chk-group">
+            <label class="chk-inline"><input type="checkbox" name="pfBoxSize" value="1"> Hộp 1 bánh</label>
+            <label class="chk-inline"><input type="checkbox" name="pfBoxSize" value="2"> Hộp 2 bánh</label>
+            <label class="chk-inline"><input type="checkbox" name="pfBoxSize" value="4"> Hộp 4 bánh</label>
+            <label class="chk-inline"><input type="checkbox" name="pfBoxSize" value="6" checked> Hộp 6 bánh</label>
+            <label class="chk-inline"><input type="checkbox" name="pfBoxSize" value="9"> Hộp 9 bánh</label>
+          </div>
+        </div>
+
+        <div id="pf-fixed-wrap" class="field" hidden>
+          <label for="pf-variants">Quy cách &amp; giá (mỗi dòng: <code>Tên quy cách | Giá</code>)</label>
+          <textarea id="pf-variants" rows="3" placeholder="Hộp 6 bánh (90.000 đ) | 90000&#10;Hộp 9 bánh (135.000 đ) | 135000"></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="pf-photo-preset">Chọn ảnh thật từ kho tiệm</label>
+            <select id="pf-photo-preset"></select>
+          </div>
+          <div class="field">
+            <label for="pf-image">Đường dẫn ảnh chính *</label>
+            <input id="pf-image" type="text" required value="assets/photos/tart-yogurt-luu-matcha.webp">
+          </div>
+        </div>
+
+        <div class="pf-preview-row">
+          <img id="pf-preview-img" src="assets/photos/tart-yogurt-luu-matcha.webp" alt="Xem trước ảnh bánh">
+          <div class="field pf-desc-field">
+            <label for="pf-desc">Mô tả ngắn</label>
+            <textarea id="pf-desc" rows="2" placeholder="Hương vị, chất bánh, gợi ý thưởng thức..."></textarea>
+            <label class="chk-inline"><input id="pf-instock" type="checkbox" checked> Đang mở bán (còn hàng)</label>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button id="cancel-product-form-btn" class="btn-outline" type="button">Hủy</button>
+        <button class="btn-primary" type="submit">Lưu thông tin bánh</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="data-store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

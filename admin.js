@@ -1,0 +1,712 @@
+(() => {
+  'use strict';
+
+  const Store = window.EnnStore;
+  if (!Store) return;
+
+  const STATUS_MAP = new Map(Store.ORDER_STATUSES.map((s) => [s.value, s]));
+
+  const adminState = {
+    catalog: Store.loadCatalog(),
+    orders: Store.loadOrders(),
+    activePanel: 'orders',
+    editingProductId: null,
+    activeOrderId: null,
+  };
+
+  // DOM References
+  const tabBtns = Array.from(document.querySelectorAll('.admin-tab'));
+  const panels = {
+    orders: document.getElementById('panel-orders'),
+    products: document.getElementById('panel-products'),
+    flavors: document.getElementById('panel-flavors'),
+  };
+
+  const tabPendingBadge = document.getElementById('tab-pending-badge');
+  const kpiOrdersTotal = document.getElementById('kpi-orders-total');
+  const kpiOrdersPending = document.getElementById('kpi-orders-pending');
+  const kpiRevenue = document.getElementById('kpi-revenue');
+  const kpiFreeshipCount = document.getElementById('kpi-freeship-count');
+  const kpiProductsActive = document.getElementById('kpi-products-active');
+  const kpiProductsOut = document.getElementById('kpi-products-out');
+  const kpiFlavorsActive = document.getElementById('kpi-flavors-active');
+
+  const ordersListEl = document.getElementById('orders-list');
+  const ordersEmptyEl = document.getElementById('orders-empty');
+  const orderSearchInput = document.getElementById('order-search');
+  const orderStatusFilter = document.getElementById('order-status-filter');
+  const orderDateFilter = document.getElementById('order-date-filter');
+
+  const productGridEl = document.getElementById('admin-product-grid');
+  const productsEmptyEl = document.getElementById('products-empty');
+  const productSearchInput = document.getElementById('product-admin-search');
+  const productCatFilter = document.getElementById('product-cat-filter');
+
+  const tierForm = document.getElementById('tier-pricing-form');
+  const flavorListEl = document.getElementById('admin-flavor-list');
+  const flavorCountLabel = document.getElementById('flavor-count-label');
+
+  const orderDetailDialog = document.getElementById('order-detail-dialog');
+  const orderDetailTitle = document.getElementById('order-detail-title');
+  const orderDetailSub = document.getElementById('order-detail-sub');
+  const orderDetailBody = document.getElementById('order-detail-body');
+
+  const manualOrderDialog = document.getElementById('manual-order-dialog');
+  const manualOrderForm = document.getElementById('manual-order-form');
+
+  const productFormDialog = document.getElementById('product-form-dialog');
+  const productFormTitle = document.getElementById('product-form-title');
+  const productAdminForm = document.getElementById('product-admin-form');
+  const pfName = document.getElementById('pf-name');
+  const pfCategory = document.getElementById('pf-category');
+  const pfMode = document.getElementById('pf-mode');
+  const pfBadge = document.getElementById('pf-badge');
+  const pfUnitPrice = document.getElementById('pf-unit-price');
+  const pfVariants = document.getElementById('pf-variants');
+  const pfPhotoPreset = document.getElementById('pf-photo-preset');
+  const pfImage = document.getElementById('pf-image');
+  const pfPreviewImg = document.getElementById('pf-preview-img');
+  const pfDesc = document.getElementById('pf-desc');
+  const pfInStock = document.getElementById('pf-instock');
+  const pfSingleWrap = document.getElementById('pf-single-wrap');
+  const pfBoxWrap = document.getElementById('pf-box-wrap');
+  const pfFixedWrap = document.getElementById('pf-fixed-wrap');
+
+  const toastEl = document.getElementById('admin-toast');
+  let toastTimer = 0;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+    }, 2400);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getTomorrowIso() {
+    const today = Store.getTodayVietnamIso();
+    const d = new Date(`${today}T00:00:00+07:00`);
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function formatShortTime(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+    } catch {
+      return iso || '';
+    }
+  }
+
+  /* ---------- KPIs ---------- */
+  function renderKpis() {
+    const orders = adminState.orders;
+    const activeOrders = orders.filter((o) => o.status !== 'cancelled');
+    const pendingCount = orders.filter((o) => o.status === 'pending').length;
+    const revenue = activeOrders.reduce((s, o) => s + Number(o.subtotal || 0), 0);
+    const freeshipCount = activeOrders.filter((o) => o.freeshipEligible || Number(o.cakeSubtotal || 0) >= Store.FREESHIP_THRESHOLD).length;
+
+    const prods = adminState.catalog.products;
+    const inStockProds = prods.filter((p) => p.inStock !== false).length;
+    const flavors = adminState.catalog.flavors;
+    const availFlavors = flavors.filter((f) => f.available !== false).length;
+
+    tabPendingBadge.textContent = String(pendingCount);
+    kpiOrdersTotal.textContent = String(orders.length);
+    kpiOrdersPending.textContent = `${pendingCount} đơn chờ xác nhận`;
+    kpiRevenue.textContent = Store.formatVnd(revenue);
+    kpiFreeshipCount.textContent = `${freeshipCount} đơn đạt Freeship 600k`;
+    kpiProductsActive.textContent = `${inStockProds} / ${prods.length}`;
+    kpiProductsOut.textContent = `${prods.length - inStockProds} sản phẩm tạm hết`;
+    kpiFlavorsActive.textContent = `${availFlavors} / ${flavors.length}`;
+  }
+
+  /* ---------- Tab Navigation ---------- */
+  function switchPanel(name) {
+    adminState.activePanel = name;
+    for (const btn of tabBtns) {
+      const active = btn.dataset.panel === name;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    for (const [k, el] of Object.entries(panels)) {
+      el.hidden = k !== name;
+    }
+  }
+
+  for (const btn of tabBtns) {
+    btn.addEventListener('click', () => switchPanel(btn.dataset.panel || 'orders'));
+  }
+
+  /* ---------- Panel 1: Orders ---------- */
+  function renderOrders() {
+    const q = Store.normalizeVietnamese(orderSearchInput.value);
+    const statusFilter = orderStatusFilter.value;
+    const dateFilter = orderDateFilter.value;
+    const todayIso = Store.getTodayVietnamIso();
+    const tomorrowIso = getTomorrowIso();
+
+    const filtered = adminState.orders.filter((o) => {
+      if (statusFilter !== 'all' && o.status !== statusFilter) return false;
+      if (dateFilter === 'today' && o.deliveryDate !== todayIso) return false;
+      if (dateFilter === 'tomorrow' && o.deliveryDate !== tomorrowIso) return false;
+      if (!q) return true;
+      const hay = Store.normalizeVietnamese(`${o.code} ${o.customerName} ${o.phone} ${o.address} ${o.area} ${o.summaryText} ${o.note}`);
+      return hay.includes(q);
+    });
+
+    ordersListEl.innerHTML = '';
+    ordersEmptyEl.hidden = filtered.length > 0;
+
+    for (const ord of filtered) {
+      const stInfo = STATUS_MAP.get(ord.status) || Store.ORDER_STATUSES[0];
+      const freeshipBadge = ord.freeshipEligible
+        ? '<span class="pill pill-freeship">Freeship tới 40k</span>'
+        : '';
+      const giftBadge = Number(ord.giftPrice || 0) > 0
+        ? '<span class="pill pill-card">Thiệp +5k</span>'
+        : '';
+
+      const card = document.createElement('article');
+      card.className = 'order-card';
+      card.innerHTML = `
+        <div class="order-card-top">
+          <div class="order-code-wrap">
+            <span class="order-code">${escapeHtml(ord.code)}</span>
+            <span class="pill ${stInfo.badgeClass}">${stInfo.label}</span>
+            ${freeshipBadge}
+            ${giftBadge}
+          </div>
+          <span class="order-time">Tạo lúc: ${escapeHtml(formatShortTime(ord.createdAt))}</span>
+        </div>
+
+        <div class="order-body-grid">
+          <div class="order-customer">
+            <strong>${escapeHtml(ord.customerName)} • <a href="tel:${escapeHtml(ord.phone)}">${escapeHtml(ord.phone)}</a></strong>
+            <div>Giao: <strong>${escapeHtml(ord.deliveryDate)}</strong> • ${escapeHtml(ord.slot)}</div>
+            <div>Khu vực: ${escapeHtml(ord.area)}</div>
+            <div>Địa chỉ: ${escapeHtml(ord.address)}</div>
+          </div>
+
+          <div class="order-items-col">
+            <strong>Chi tiết bánh đặt</strong>
+            <div>${escapeHtml(ord.summaryText)}</div>
+            <div>${escapeHtml(ord.giftOption || 'Tag chúc mừng miễn phí')}</div>
+            ${ord.note ? `<div class="order-note-line"><strong>Lời chúc / Ghi chú:</strong> ${escapeHtml(ord.note)}</div>` : ''}
+            ${ord.kitchenNote ? `<div class="order-note-line"><strong>Ghi chú bếp:</strong> ${escapeHtml(ord.kitchenNote)}</div>` : ''}
+          </div>
+
+          <div class="order-actions-col">
+            <div class="order-total-price">${Store.formatVnd(ord.subtotal)}</div>
+            <select class="status-select" aria-label="Đổi trạng thái đơn ${escapeHtml(ord.code)}">
+              ${Store.ORDER_STATUSES.map((s) => `<option value="${s.value}"${s.value === ord.status ? ' selected' : ''}>${s.label}</option>`).join('')}
+            </select>
+            <div class="order-btn-row">
+              <button class="btn-sm-outline" type="button" data-action="detail">Chi tiết</button>
+              <button class="btn-danger-ghost" type="button" data-action="delete">Xóa</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('.status-select').addEventListener('change', (e) => {
+        ord.status = e.target.value;
+        Store.saveOrders(adminState.orders);
+        renderKpis();
+        renderOrders();
+        showToast(`Đã cập nhật trạng thái ${ord.code}`);
+      });
+
+      card.querySelector('[data-action="detail"]').addEventListener('click', () => openOrderDetail(ord.id));
+
+      card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+        adminState.orders = adminState.orders.filter((item) => item.id !== ord.id);
+        Store.saveOrders(adminState.orders);
+        renderKpis();
+        renderOrders();
+        showToast(`Đã xóa đơn ${ord.code}`);
+      });
+
+      ordersListEl.appendChild(card);
+    }
+  }
+
+  function openOrderDetail(orderId) {
+    const ord = adminState.orders.find((o) => o.id === orderId);
+    if (!ord) return;
+    adminState.activeOrderId = orderId;
+    const stInfo = STATUS_MAP.get(ord.status) || Store.ORDER_STATUSES[0];
+
+    orderDetailTitle.textContent = `Chi tiết đơn ${ord.code}`;
+    orderDetailSub.textContent = `Trạng thái: ${stInfo.label} • Giao ${ord.deliveryDate} (${ord.slot})`;
+
+    orderDetailBody.innerHTML = `
+      <div class="detail-block">
+        <div><strong>Khách hàng:</strong> ${escapeHtml(ord.customerName)} — ${escapeHtml(ord.phone)}</div>
+        <div><strong>Khu vực:</strong> ${escapeHtml(ord.area)}</div>
+        <div><strong>Địa chỉ giao:</strong> ${escapeHtml(ord.address)}</div>
+      </div>
+      <div class="detail-block">
+        <div><strong>Chi tiết bánh:</strong> ${escapeHtml(ord.summaryText)}</div>
+        <div><strong>Tag / Thiệp:</strong> ${escapeHtml(ord.giftOption)}</div>
+        <div><strong>Lời chúc khách ghi:</strong> ${escapeHtml(ord.note || '(Không có)')}</div>
+        <div><strong>Tiền bánh:</strong> ${Store.formatVnd(ord.cakeSubtotal)} • <strong>Thiệp:</strong> ${Store.formatVnd(ord.giftPrice)} • <strong>Tổng tạm tính:</strong> ${Store.formatVnd(ord.subtotal)}</div>
+        <div><strong>Ship:</strong> ${ord.freeshipEligible ? 'Hỗ trợ Freeship tới 40.000 đ (đơn >= 600k)' : 'Khách trả theo app giao hàng'}</div>
+      </div>
+      <div class="field">
+        <label for="detail-kitchen-note">Ghi chú nội bộ bếp / tài xế</label>
+        <textarea id="detail-kitchen-note" rows="2" placeholder="VD: Bỏ đá khô, nhớ kèm dao nĩa...">${escapeHtml(ord.kitchenNote || '')}</textarea>
+      </div>
+    `;
+
+    orderDetailDialog.showModal();
+  }
+
+  document.getElementById('save-order-detail-btn').addEventListener('click', () => {
+    const ord = adminState.orders.find((o) => o.id === adminState.activeOrderId);
+    if (!ord) return;
+    const noteEl = document.getElementById('detail-kitchen-note');
+    ord.kitchenNote = noteEl ? noteEl.value.trim() : '';
+    Store.saveOrders(adminState.orders);
+    orderDetailDialog.close();
+    renderOrders();
+    showToast(`Đã lưu ghi chú cho ${ord.code}`);
+  });
+
+  document.getElementById('copy-order-detail-btn').addEventListener('click', async () => {
+    const ord = adminState.orders.find((o) => o.id === adminState.activeOrderId);
+    if (!ord) return;
+    const txt = `[Énn Sweet Cake] ${ord.code}\nKhách: ${ord.customerName} (${ord.phone})\nGiao: ${ord.deliveryDate} - ${ord.slot}\nĐ/c: ${ord.address} (${ord.area})\nBánh: ${ord.summaryText}\nThiệp: ${ord.giftOption}${ord.note ? `\nLời chúc: ${ord.note}` : ''}\nThu hộ bánh/thiệp: ${Store.formatVnd(ord.subtotal)}`;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('Đã sao chép phiếu giao cho shipper');
+    } catch {
+      showToast('Trình duyệt không cho phép copy tự động');
+    }
+  });
+
+  document.getElementById('close-order-detail-btn').addEventListener('click', () => orderDetailDialog.close());
+
+  /* ---------- Manual Order Modal ---------- */
+  document.getElementById('new-manual-order-btn').addEventListener('click', () => {
+    document.getElementById('mo-date').value = Store.getTodayVietnamIso();
+    manualOrderDialog.showModal();
+  });
+  document.getElementById('close-manual-order-btn').addEventListener('click', () => manualOrderDialog.close());
+  document.getElementById('cancel-manual-order-btn').addEventListener('click', () => manualOrderDialog.close());
+
+  manualOrderForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cakeSub = Math.max(0, Math.round(Number(document.getElementById('mo-subtotal').value) || 0));
+    const giftSel = document.getElementById('mo-gift');
+    const giftPrice = Number(giftSel.selectedOptions[0]?.dataset.price || 0);
+    const created = Store.recordOrder({
+      code: `#ENN-${Math.floor(1000 + Math.random() * 9000)}`,
+      customerName: document.getElementById('mo-name').value.trim(),
+      phone: document.getElementById('mo-phone').value.trim(),
+      deliveryDate: document.getElementById('mo-date').value,
+      slot: document.getElementById('mo-slot').value,
+      area: document.getElementById('mo-area').value,
+      address: document.getElementById('mo-address').value.trim(),
+      summaryText: document.getElementById('mo-items').value.trim(),
+      giftOption: giftSel.value,
+      note: document.getElementById('mo-note').value.trim(),
+      cakeSubtotal: cakeSub,
+      giftPrice,
+      subtotal: cakeSub + giftPrice,
+      freeshipEligible: cakeSub >= Store.FREESHIP_THRESHOLD,
+      status: 'confirmed',
+    });
+
+    adminState.orders = Store.loadOrders();
+    manualOrderForm.reset();
+    manualOrderDialog.close();
+    renderKpis();
+    renderOrders();
+    showToast(`Đã thêm đơn thủ công ${created.code}`);
+  });
+
+  document.getElementById('export-csv-btn').addEventListener('click', () => {
+    const rows = [
+      ['Ma don', 'Ngay tao', 'Trang thai', 'Khach hang', 'SDT', 'Ngay giao', 'Khung gio', 'Khu vuc', 'Dia chi', 'Chi tiet banh', 'Tien banh', 'Thiep', 'Tong tam tinh', 'Loi chuc'],
+      ...adminState.orders.map((o) => [
+        o.code,
+        o.createdAt,
+        STATUS_MAP.get(o.status)?.label || o.status,
+        o.customerName,
+        o.phone,
+        o.deliveryDate,
+        o.slot,
+        o.area,
+        o.address,
+        o.summaryText,
+        o.cakeSubtotal,
+        o.giftPrice,
+        o.subtotal,
+        o.note || '',
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `enn-sweet-cake-orders-${Store.getTodayVietnamIso()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Đã xuất danh sách đơn ra file CSV');
+  });
+
+  /* ---------- Panel 2: Products Management ---------- */
+  function getProductPriceSummary(p) {
+    if (p.orderMode === 'single') return `${Store.formatVnd(p.unitPrice)} / bánh`;
+    if (p.orderMode === 'box') {
+      const prices = (p.boxOptions || []).map((b) => b.basePrice);
+      const min = prices.length ? Math.min(...prices) : 0;
+      const max = prices.length ? Math.max(...prices) : 0;
+      return min === max ? Store.formatVnd(min) : `${Store.formatVnd(min)} – ${Store.formatVnd(max)}`;
+    }
+    const vars = p.variants || [];
+    const prices = vars.map((v) => v.price);
+    const min = prices.length ? Math.min(...prices) : 0;
+    const max = prices.length ? Math.max(...prices) : 0;
+    return min === max ? Store.formatVnd(min) : `${Store.formatVnd(min)} – ${Store.formatVnd(max)}`;
+  }
+
+  function renderAdminProducts() {
+    const q = Store.normalizeVietnamese(productSearchInput.value);
+    const cat = productCatFilter.value;
+
+    const list = adminState.catalog.products.filter((p) => {
+      if (cat !== 'all' && p.category !== cat) return false;
+      if (!q) return true;
+      return Store.normalizeVietnamese(`${p.name} ${p.desc} ${p.badge} ${p.categoryLabel}`).includes(q);
+    });
+
+    productGridEl.innerHTML = '';
+    productsEmptyEl.hidden = list.length > 0;
+
+    for (const p of list) {
+      const inStock = p.inStock !== false;
+      const modeLabel = p.orderMode === 'single' ? 'Bán lẻ 1 chiếc' : p.orderMode === 'box' ? 'Hộp tự chọn vị' : 'Set cố định';
+      const card = document.createElement('article');
+      card.className = `ap-card${inStock ? '' : ' is-out'}`;
+      card.innerHTML = `
+        <div class="ap-media">
+          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">
+          <span class="ap-status-chip ${inStock ? 'is-in' : 'is-out'}">${inStock ? 'Đang bán' : 'Tạm hết'}</span>
+        </div>
+        <div class="ap-body">
+          <div class="ap-meta">${escapeHtml(p.categoryLabel)} • ${modeLabel}</div>
+          <h3>${escapeHtml(p.name)}</h3>
+          <div class="ap-price">${getProductPriceSummary(p)}</div>
+          <p class="ap-desc">${escapeHtml(p.desc)}</p>
+          <div class="ap-foot">
+            <label class="switch-label">
+              <input type="checkbox" class="ap-stock-toggle" ${inStock ? 'checked' : ''}>
+              <span>Còn hàng</span>
+            </label>
+            <div class="order-btn-row">
+              <button class="btn-sm-outline" type="button" data-op="edit">Sửa</button>
+              <button class="btn-danger-ghost" type="button" data-op="delete">Xóa</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('.ap-stock-toggle').addEventListener('change', (e) => {
+        p.inStock = e.target.checked;
+        adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+        renderKpis();
+        renderAdminProducts();
+        showToast(`${p.name}: ${p.inStock ? 'Mở bán' : 'Tạm hết'}`);
+      });
+
+      card.querySelector('[data-op="edit"]').addEventListener('click', () => openProductModal(p));
+
+      card.querySelector('[data-op="delete"]').addEventListener('click', () => {
+        adminState.catalog.products = adminState.catalog.products.filter((item) => item.id !== p.id);
+        adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+        renderKpis();
+        renderAdminProducts();
+        showToast(`Đã xóa "${p.name}" khỏi thực đơn`);
+      });
+
+      productGridEl.appendChild(card);
+    }
+  }
+
+  function populatePhotoPresets() {
+    pfPhotoPreset.innerHTML = Store.PHOTO_CHOICES
+      .map((c) => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`)
+      .join('');
+  }
+
+  function updateProductModeVisibility() {
+    const mode = pfMode.value;
+    pfSingleWrap.hidden = mode !== 'single';
+    pfBoxWrap.hidden = mode !== 'box';
+    pfFixedWrap.hidden = mode !== 'fixed';
+  }
+
+  function openProductModal(existing = null) {
+    adminState.editingProductId = existing ? existing.id : null;
+    productFormTitle.textContent = existing ? `Sửa: ${existing.name}` : 'Thêm bánh / set quà mới';
+
+    if (existing) {
+      pfName.value = existing.name;
+      pfCategory.value = existing.category;
+      pfMode.value = existing.orderMode;
+      pfBadge.value = existing.badge || '';
+      pfUnitPrice.value = String(existing.unitPrice || 54000);
+      pfImage.value = existing.image;
+      pfDesc.value = existing.desc || '';
+      pfInStock.checked = existing.inStock !== false;
+
+      const selectedSizes = new Set(existing.boxSizes || [6, 4]);
+      for (const chk of document.querySelectorAll('input[name="pfBoxSize"]')) {
+        chk.checked = selectedSizes.has(Number(chk.value));
+      }
+
+      pfVariants.value = (existing.variants || [])
+        .map((v) => `${v.label} | ${v.price}`)
+        .join('\n');
+    } else {
+      productAdminForm.reset();
+      pfMode.value = 'single';
+      pfUnitPrice.value = '54000';
+      pfImage.value = Store.PHOTO_CHOICES[0].value;
+      pfInStock.checked = true;
+    }
+
+    if (Store.PHOTO_CHOICES.some((c) => c.value === pfImage.value)) {
+      pfPhotoPreset.value = pfImage.value;
+    }
+    pfPreviewImg.src = pfImage.value;
+    updateProductModeVisibility();
+    productFormDialog.showModal();
+  }
+
+  pfMode.addEventListener('change', updateProductModeVisibility);
+  pfPhotoPreset.addEventListener('change', () => {
+    pfImage.value = pfPhotoPreset.value;
+    pfPreviewImg.src = pfImage.value;
+  });
+  pfImage.addEventListener('input', () => {
+    if (pfImage.value.trim()) pfPreviewImg.src = pfImage.value.trim();
+  });
+
+  document.getElementById('add-product-btn').addEventListener('click', () => openProductModal(null));
+  document.getElementById('close-product-form-btn').addEventListener('click', () => productFormDialog.close());
+  document.getElementById('cancel-product-form-btn').addEventListener('click', () => productFormDialog.close());
+
+  productAdminForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mode = pfMode.value;
+    const cat = pfCategory.value;
+    const prevList = adminState.catalog.products;
+    const existing = adminState.editingProductId
+      ? prevList.find((p) => p.id === adminState.editingProductId)
+      : null;
+
+    const payload = {
+      id: existing ? existing.id : `cake-${Date.now()}`,
+      name: pfName.value.trim(),
+      category: cat,
+      categoryLabel: Store.CATEGORY_LABELS[cat] || 'Mini Tart 8cm',
+      badge: pfBadge.value.trim(),
+      featuredRank: existing ? existing.featuredRank : prevList.length + 1,
+      orderMode: mode,
+      image: pfImage.value.trim() || 'assets/photos/tart-yogurt-luu-matcha.webp',
+      hoverImage: existing ? existing.hoverImage : '',
+      containPrimary: existing ? existing.containPrimary : false,
+      desc: pfDesc.value.trim(),
+      inStock: pfInStock.checked,
+    };
+
+    if (mode === 'single') {
+      payload.unitPrice = Math.max(1000, Math.round(Number(pfUnitPrice.value) || 54000));
+      payload.flavorId = existing?.flavorId || payload.id;
+    } else if (mode === 'box') {
+      const checkedSizes = Array.from(document.querySelectorAll('input[name="pfBoxSize"]:checked'))
+        .map((c) => Number(c.value));
+      payload.boxSizes = checkedSizes.length > 0 ? checkedSizes : [6];
+    } else {
+      const parsedVars = pfVariants.value
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const [lbl, pr] = line.split('|').map((s) => s.trim());
+          return { label: lbl, price: Math.max(1000, Math.round(Number(pr) || 90000)) };
+        })
+        .filter((v) => v.label);
+      payload.variants = parsedVars.length > 0 ? parsedVars : [{ label: 'Hộp 6 bánh (90.000 đ)', price: 90000 }];
+    }
+
+    if (existing) {
+      const idx = prevList.findIndex((p) => p.id === existing.id);
+      prevList[idx] = payload;
+    } else {
+      prevList.unshift(payload);
+    }
+
+    adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+    productFormDialog.close();
+    renderKpis();
+    renderAdminProducts();
+    showToast(existing ? `Đã cập nhật "${payload.name}"` : `Đã thêm "${payload.name}"`);
+  });
+
+  document.getElementById('reset-catalog-btn').addEventListener('click', () => {
+    adminState.catalog = Store.resetCatalogToDefault();
+    renderKpis();
+    renderAdminProducts();
+    renderTierInputs();
+    renderAdminFlavors();
+    showToast('Đã khôi phục menu & giá mặc định của tiệm');
+  });
+
+  /* ---------- Panel 3: Box Tiers & 19 Flavors ---------- */
+  function renderTierInputs() {
+    const tiers = adminState.catalog.boxTiers;
+    for (const size of [1, 2, 4, 6, 9]) {
+      const el = document.getElementById(`tier-${size}`);
+      if (el) el.value = String(tiers[size] || Store.DEFAULT_BOX_TIERS[size]);
+    }
+  }
+
+  tierForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const updated = {};
+    for (const size of [1, 2, 4, 6, 9]) {
+      updated[size] = Math.max(1000, Math.round(Number(document.getElementById(`tier-${size}`).value) || Store.DEFAULT_BOX_TIERS[size]));
+    }
+    adminState.catalog.boxTiers = updated;
+    adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+    renderKpis();
+    renderAdminProducts();
+    showToast('Đã lưu bảng giá 5 cỡ hộp');
+  });
+
+  function renderAdminFlavors() {
+    const flavors = adminState.catalog.flavors;
+    flavorCountLabel.textContent = String(flavors.length);
+    flavorListEl.innerHTML = '';
+
+    for (const f of flavors) {
+      const row = document.createElement('div');
+      row.className = 'af-row';
+      row.innerHTML = `
+        <div class="af-name">
+          <strong>${escapeHtml(f.name)}</strong>
+          <span>${f.isStar ? '★ Bán chạy ' : ''}${f.isNoel ? '🎄 Mùa Noel' : ''}</span>
+        </div>
+        <div class="af-controls">
+          <input class="af-price-input" type="number" min="1000" step="1000" value="${f.price}" aria-label="Giá ${escapeHtml(f.name)}">
+          <label class="chk-inline">
+            <input type="checkbox" class="af-avail-chk" ${f.available !== false ? 'checked' : ''}>
+            <span>Còn vị</span>
+          </label>
+          <button class="btn-danger-ghost" type="button" data-op="del-flavor">Xóa</button>
+        </div>
+      `;
+
+      row.querySelector('.af-price-input').addEventListener('change', (e) => {
+        f.price = Math.max(1000, Math.round(Number(e.target.value) || 54000));
+        adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+        renderKpis();
+        showToast(`Đã cập nhật giá "${f.name}"`);
+      });
+
+      row.querySelector('.af-avail-chk').addEventListener('change', (e) => {
+        f.available = e.target.checked;
+        adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+        renderKpis();
+        showToast(`${f.name}: ${f.available ? 'Mở vị' : 'Tạm hết vị'}`);
+      });
+
+      row.querySelector('[data-op="del-flavor"]').addEventListener('click', () => {
+        adminState.catalog.flavors = adminState.catalog.flavors.filter((x) => x.id !== f.id);
+        adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+        renderKpis();
+        renderAdminFlavors();
+        showToast(`Đã xóa vị "${f.name}"`);
+      });
+
+      flavorListEl.appendChild(row);
+    }
+  }
+
+  document.getElementById('add-flavor-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById('new-flavor-name');
+    const priceInput = document.getElementById('new-flavor-price');
+    const isStar = document.getElementById('new-flavor-star').checked;
+    const isNoel = document.getElementById('new-flavor-noel').checked;
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    adminState.catalog.flavors.push({
+      id: `flv-${Date.now()}`,
+      name,
+      price: Math.max(1000, Math.round(Number(priceInput.value) || 54000)),
+      isStar,
+      isNoel,
+      available: true,
+    });
+    adminState.catalog = Store.saveCatalog(adminState.catalog) || adminState.catalog;
+    nameInput.value = '';
+    priceInput.value = '54000';
+    document.getElementById('new-flavor-star').checked = false;
+    document.getElementById('new-flavor-noel').checked = false;
+
+    renderKpis();
+    renderAdminFlavors();
+    showToast(`Đã thêm vị "${name}" vào Box Builder`);
+  });
+
+  // Wire filter events & dialog backdrop close
+  orderSearchInput.addEventListener('input', renderOrders);
+  orderStatusFilter.addEventListener('change', renderOrders);
+  orderDateFilter.addEventListener('change', renderOrders);
+  productSearchInput.addEventListener('input', renderAdminProducts);
+  productCatFilter.addEventListener('change', renderAdminProducts);
+
+  for (const dlg of [orderDetailDialog, manualOrderDialog, productFormDialog]) {
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+  }
+
+  // Live sync when storefront places an order in another tab
+  window.addEventListener('storage', (e) => {
+    if (e.key === Store.ORDERS_STORAGE_KEY) {
+      adminState.orders = Store.loadOrders();
+      renderKpis();
+      renderOrders();
+    } else if (e.key === Store.CATALOG_STORAGE_KEY) {
+      adminState.catalog = Store.loadCatalog();
+      renderKpis();
+      renderAdminProducts();
+      renderTierInputs();
+      renderAdminFlavors();
+    }
+  });
+
+  populatePhotoPresets();
+  renderKpis();
+  renderOrders();
+  renderAdminProducts();
+  renderTierInputs();
+  renderAdminFlavors();
+})();

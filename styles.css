@@ -1189,8 +1189,21 @@ a {
   cursor: pointer;
 }
 
-.add-btn:hover {
+.add-btn:hover:not(:disabled) {
   background: var(--burgundy-dark);
+}
+
+.add-btn:disabled,
+.sig-quick-add:disabled {
+  background: #8c7b7e;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.product-badge--out,
+.sig-badge--out {
+  background: #fdf2f1;
+  color: var(--danger);
 }
 
 .empty-state {

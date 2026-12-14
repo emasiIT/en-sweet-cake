@@ -28,271 +28,28 @@
     { value: 'Tối 17:30 - 19:30', type: 'fixed', startMinutes: 1050, endMinutes: 1170, leadMinutes: LEAD_BUFFER_MINUTES },
   ];
 
-  // Single source of truth for box-tier pricing (aligned 1:1 with #menu-board)
-  const TART_BOX_TIERS = {
-    1: 54000,
-    2: 105000,
-    4: 205000,
-    6: 300000,
-    9: 440000,
-  };
+  const Store = window.EnnStore;
 
-  // Single source of truth for all 19 Mini Tart 8cm flavors (15 core + 4 Noel seasonal)
-  const TART_FLAVORS = [
-    { id: 'yogurt-luu-tra-xanh', name: 'Yogurt Lựu & Trà Xanh', price: 54000, isStar: true, isNoel: false },
-    { id: 'tra-xanh-phuc-bon-tu', name: 'Trà Xanh - Phúc Bồn Tử', price: 54000, isStar: true, isNoel: false },
-    { id: 'dua-khoai-mon', name: 'Dừa - Khoai Môn', price: 54000, isStar: true, isNoel: false },
-    { id: 'choco-coffee-mascarpone', name: 'Choco Coffee Mascarpone', price: 54000, isStar: true, isNoel: false },
-    { id: 'trung-muoi-pho-mai', name: 'Trứng Muối - Phô Mai', price: 54000, isStar: true, isNoel: false },
-    { id: 'tra-lai-vai', name: 'Trà Lài - Vải', price: 54000, isStar: true, isNoel: false },
-    { id: 'khoai-lang-vanilla', name: 'Khoai Lang - Vanilla', price: 54000, isStar: false, isNoel: false },
-    { id: 'mochi-dau-nanh', name: 'Mochi - Đậu Nành', price: 54000, isStar: false, isNoel: false },
-    { id: 'choco-dau-phong', name: 'Choco Đậu Phộng', price: 54000, isStar: false, isNoel: false },
-    { id: 'viet-quat-nuong', name: 'Việt Quất Nướng', price: 54000, isStar: false, isNoel: false },
-    { id: 'dau-oi-hong', name: 'Dâu - Ổi Hồng', price: 54000, isStar: false, isNoel: false },
-    { id: 'tra-ba-tuoc', name: 'Trà Bá Tước', price: 54000, isStar: false, isNoel: false },
-    { id: 'bap-ngot', name: 'Bắp Ngọt', price: 54000, isStar: false, isNoel: false },
-    { id: 'tra-den-tao', name: 'Trà Đen - Táo', price: 54000, isStar: false, isNoel: false },
-    { id: 'flan-nuong', name: 'Flan Nướng', price: 54000, isStar: false, isNoel: false },
-    { id: 'choco-caramel-noel', name: 'Choco - Caramel (Noel)', price: 58000, isStar: false, isNoel: true },
-    { id: 'matcha-dau-noel', name: 'Matcha - Dâu (Noel)', price: 58000, isStar: false, isNoel: true },
-    { id: 'luu-socola-trang-noel', name: 'Lựu - Socola Trắng (Noel)', price: 58000, isStar: false, isNoel: true },
-    { id: 'chanh-kem-bo-cam-noel', name: 'Chanh - Kem Bơ Cam (Noel)', price: 58000, isStar: false, isNoel: true },
-  ];
+  let initialCatalog = Store.loadCatalog();
+  let TART_BOX_TIERS = initialCatalog.boxTiers;
+  let TART_FLAVORS = initialCatalog.flavors;
+  let FLAVOR_BY_ID = new Map(TART_FLAVORS.map((f) => [f.id, f]));
+  let PRODUCTS = initialCatalog.products;
+  let PRODUCT_BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
 
-  const FLAVOR_BY_ID = new Map(TART_FLAVORS.map((f) => [f.id, f]));
-
-  const PRODUCTS = [
-    {
-      id: 'tart-yogurt-luu',
-      name: 'Mini Tart Yogurt Lựu & Trà Xanh',
-      category: 'tart',
-      categoryLabel: 'Mini Tart 8cm',
-      badge: 'Bán chạy',
-      featuredRank: 1,
-      orderMode: 'single',
-      flavorId: 'yogurt-luu-tra-xanh',
-      unitPrice: 54000,
-      image: 'assets/photos/tart-yogurt-luu-matcha.webp',
-      hoverImage: 'assets/photos/box-6-open-tag.webp',
-      desc: 'Sữa chua lựu thanh mát kết hợp trà xanh ít ngọt trên đế tart bơ giòn 8cm.',
-    },
-    {
-      id: 'tart-tra-lai-vai',
-      name: 'Mini Tart Trà Lài - Vải',
-      category: 'tart',
-      categoryLabel: 'Mini Tart 8cm',
-      badge: 'Bán chạy',
-      featuredRank: 2,
-      orderMode: 'single',
-      flavorId: 'tra-lai-vai',
-      unitPrice: 54000,
-      image: 'assets/photos/tart-tra-lai-vai.webp',
-      hoverImage: 'assets/photos/tart-flatlay-15.webp',
-      desc: 'Kem trà hoa lài dịu nhẹ cùng thịt vải tươi mọng, hương vị thanh mát dễ ăn.',
-    },
-    {
-      id: 'tart-choco-coffee',
-      name: 'Mini Tart Choco Coffee Mascarpone',
-      category: 'tart',
-      categoryLabel: 'Mini Tart 8cm',
-      badge: 'Hợp cà phê',
-      featuredRank: 3,
-      orderMode: 'single',
-      flavorId: 'choco-coffee-mascarpone',
-      unitPrice: 54000,
-      image: 'assets/photos/tart-choco-coffee.webp',
-      hoverImage: 'assets/photos/tart-rack-assorted.webp',
-      desc: 'Socola cà phê đậm vị hòa quyện lớp kem mascarpone béo mượt không gây ngán.',
-    },
-    {
-      id: 'tart-dua-khoai-mon',
-      name: 'Mini Tart Dừa - Khoai Môn',
-      category: 'tart',
-      categoryLabel: 'Mini Tart 8cm',
-      badge: 'Bán chạy',
-      featuredRank: 4,
-      orderMode: 'single',
-      flavorId: 'dua-khoai-mon',
-      unitPrice: 54000,
-      image: 'assets/photos/tart-dua-khoai-mon.webp',
-      hoverImage: 'assets/photos/box-4-6-ribbon.webp',
-      desc: 'Taro Coconut thơm bùi khoai môn tự nhiên cùng cốt dừa nhẹ nhàng.',
-    },
-    {
-      id: 'box-tart-6-open',
-      name: 'Hộp Quà Mini Tart Tự Chọn Vị',
-      category: 'giftbox',
-      categoryLabel: 'Hộp quà Tart',
-      badge: 'Signature Box',
-      featuredRank: 5,
-      orderMode: 'box',
-      image: 'assets/photos/box-6-open-tag.webp',
-      hoverImage: 'assets/photos/box-4-6-ribbon.webp',
-      desc: 'Tự chọn đủ vị từ bảng menu 19 vị Mini Tart 8cm, đóng hộp cửa sổ kèm tag miễn phí.',
-      boxOptions: [
-        { boxSize: 6, label: 'Hộp 6 Bánh (300.000 đ)', basePrice: TART_BOX_TIERS[6] },
-        { boxSize: 4, label: 'Hộp 4 Bánh (205.000 đ)', basePrice: TART_BOX_TIERS[4] },
-        { boxSize: 9, label: 'Hộp 9 Bánh (440.000 đ)', basePrice: TART_BOX_TIERS[9] },
-        { boxSize: 2, label: 'Hộp 2 Bánh (105.000 đ)', basePrice: TART_BOX_TIERS[2] },
-      ],
-    },
-    {
-      id: 'choux-craquelin-mix',
-      name: 'Craquelin Choux Cream Mix 6 Vị',
-      category: 'choux',
-      categoryLabel: 'Craquelin Choux',
-      badge: 'Bán chạy',
-      featuredRank: 6,
-      orderMode: 'fixed',
-      image: 'assets/photos/choux-tray-assorted.webp',
-      hoverImage: 'assets/photos/choux-box-6.webp',
-      desc: 'Vỏ su Craquelin giòn nhẹ, nhân kem mát lạnh: Matcha, Phúc bồn tử, Kem Sữa, Cà Phê, Trứng muối, Chocolate.',
-      variants: [
-        { label: 'Hộp 6 bánh (90.000 đ)', price: 90000 },
-        { label: 'Hộp 9 bánh (135.000 đ)', price: 135000 },
-        { label: 'Hộp 12 bánh (180.000 đ)', price: 180000 },
-      ],
-    },
-    {
-      id: 'tart-dau-oi-hong',
-      name: 'Mini Tart Dâu - Ổi Hồng',
-      category: 'tart',
-      categoryLabel: 'Mini Tart 8cm',
-      badge: 'Vị mới',
-      featuredRank: 7,
-      orderMode: 'single',
-      flavorId: 'dau-oi-hong',
-      unitPrice: 54000,
-      image: 'assets/photos/tart-dau-oi-hong.webp',
-      hoverImage: 'assets/photos/tart-rack-assorted.webp',
-      desc: 'Mousse dâu tây kết hợp sốt dâu và mousse ổi hồng thơm dịu chua thanh.',
-    },
-    {
-      id: 'xmas-snowman-tart',
-      name: 'Tart Người Tuyết Giáng Sinh (Noel)',
-      category: 'xmas',
-      categoryLabel: 'Mùa Giáng Sinh',
-      badge: 'Giới hạn mùa lễ',
-      featuredRank: 8,
-      orderMode: 'single',
-      flavorId: 'choco-caramel-noel',
-      unitPrice: 58000,
-      image: 'assets/photos/xmas-snowman.webp',
-      hoverImage: 'assets/photos/xmas-lemon-orange.webp',
-      desc: 'Bánh Tart chủ đề Noel vị Choco - Caramel béo dịu trên đế tart 8cm.',
-    },
-    {
-      id: 'tart-mochi-dau-nanh',
-      name: 'Mini Tart Mochi - Đậu Nành',
-      category: 'tart',
-      categoryLabel: 'Mini Tart 8cm',
-      badge: '',
-      featuredRank: 9,
-      orderMode: 'single',
-      flavorId: 'mochi-dau-nanh',
-      unitPrice: 54000,
-      image: 'assets/photos/tart-dau-nanh-mochi.webp',
-      hoverImage: 'assets/photos/tart-flatlay-15.webp',
-      desc: 'Kem đậu nành, mochi dẻo mềm và kem yến mạch dịu vị trên đế tart 8cm.',
-    },
-    {
-      id: 'box-tart-15-assorted',
-      name: 'Set Tart Mix Đa Vị Signature',
-      category: 'giftbox',
-      categoryLabel: 'Hộp quà Tart',
-      badge: 'Tiệc & Nhóm',
-      featuredRank: 10,
-      orderMode: 'box',
-      image: 'assets/photos/tart-flatlay-15.webp',
-      hoverImage: 'assets/photos/box-6-open-tag.webp',
-      desc: 'Tự chọn các vị best-seller nguyên chiếc 8cm cho tiệc trà, họp mặt bạn bè.',
-      boxOptions: [
-        { boxSize: 6, label: 'Set 6 Bánh (300.000 đ)', basePrice: TART_BOX_TIERS[6] },
-        { boxSize: 9, label: 'Set 9 Bánh (440.000 đ)', basePrice: TART_BOX_TIERS[9] },
-      ],
-    },
-    {
-      id: 'box-tart-single-gift',
-      name: 'Hộp Quà Tart Thắt Nơ Gọn Nhẹ',
-      category: 'giftbox',
-      categoryLabel: 'Hộp quà Tart',
-      badge: 'Quà tặng gọn',
-      featuredRank: 11,
-      orderMode: 'box',
-      image: 'assets/photos/box-1-single-set.webp',
-      hoverImage: 'assets/photos/box-4-6-ribbon.webp',
-      desc: 'Hộp cửa sổ riêng có tem logo Énn Sweet Cake và tag chúc mừng miễn phí.',
-      boxOptions: [
-        { boxSize: 1, label: 'Hộp 1 Bánh (54.000 đ)', basePrice: TART_BOX_TIERS[1] },
-        { boxSize: 2, label: 'Hộp 2 Bánh (105.000 đ)', basePrice: TART_BOX_TIERS[2] },
-      ],
-    },
-    {
-      id: 'box-combo-ribbon',
-      name: 'Hộp Quà Tart Cửa Sổ Thắt Nơ Lụa',
-      category: 'giftbox',
-      categoryLabel: 'Hộp quà Tart',
-      badge: 'Tặng kèm tag',
-      featuredRank: 12,
-      orderMode: 'box',
-      image: 'assets/photos/box-4-6-ribbon.webp',
-      hoverImage: 'assets/photos/box-9-ribbon.webp',
-      desc: 'Đóng hộp cửa sổ thắt nơ ruy băng lụa kem kèm tag đám mây viết tay lời chúc.',
-      boxOptions: [
-        { boxSize: 4, label: 'Hộp 4 Bánh (205.000 đ)', basePrice: TART_BOX_TIERS[4] },
-        { boxSize: 6, label: 'Hộp 6 Bánh (300.000 đ)', basePrice: TART_BOX_TIERS[6] },
-      ],
-    },
-    {
-      id: 'choux-box-ribbon',
-      name: 'Set Su Mix 6 Bánh Hộp Nơ Lụa',
-      category: 'choux',
-      categoryLabel: 'Craquelin Choux',
-      badge: 'Cà phê hẹn hò',
-      featuredRank: 13,
-      orderMode: 'fixed',
-      image: 'assets/photos/choux-box-6.webp',
-      hoverImage: 'assets/photos/choux-tray-assorted.webp',
-      desc: 'Hộp quà 6 bánh su kem phủ socola nhiều màu gọn nhẹ mang theo khi đi cà phê hẹn hò.',
-      variants: [
-        { label: 'Hộp 6 bánh (90.000 đ)', price: 90000 },
-        { label: 'Hộp 9 bánh (135.000 đ)', price: 135000 },
-      ],
-    },
-    {
-      id: 'choux-party-12',
-      name: 'Hộp Choux Cream Tiệc 12 Bánh',
-      category: 'choux',
-      categoryLabel: 'Craquelin Choux',
-      badge: 'Sinh nhật',
-      featuredRank: 14,
-      orderMode: 'fixed',
-      image: 'assets/photos/box-9-ribbon.webp',
-      hoverImage: 'assets/photos/choux-box-6.webp',
-      desc: 'Hộp lớn 12 bánh su Craquelin có thể viết chữ chúc mừng sinh nhật, kỷ niệm nhẹ nhàng.',
-      variants: [
-        { label: 'Hộp 12 bánh (180.000 đ)', price: 180000 },
-      ],
-    },
-    {
-      id: 'xmas-lemon-orange',
-      name: 'Tart Chanh - Kem Bơ Cam Giáng Sinh',
-      category: 'xmas',
-      categoryLabel: 'Mùa Giáng Sinh',
-      badge: 'Giới hạn mùa lễ',
-      featuredRank: 15,
-      orderMode: 'single',
-      flavorId: 'chanh-kem-bo-cam-noel',
-      unitPrice: 58000,
-      image: 'assets/photos/xmas-lemon-orange.webp',
-      hoverImage: 'assets/photos/xmas-snowman.webp',
-      containPrimary: true,
-      desc: 'Hương cam chanh tươi mát kết hợp kem bơ tạo hình cây thông Noel sinh động.',
-    },
-  ];
-
-  const PRODUCT_BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
+  function reloadCatalogFromStore() {
+    initialCatalog = Store.loadCatalog();
+    TART_BOX_TIERS = initialCatalog.boxTiers;
+    TART_FLAVORS = initialCatalog.flavors;
+    FLAVOR_BY_ID = new Map(TART_FLAVORS.map((f) => [f.id, f]));
+    PRODUCTS = initialCatalog.products;
+    PRODUCT_BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
+    const allTab = document.querySelector('.cat-tab[data-cat="all"]');
+    if (allTab) allTab.textContent = `Tất cả (${PRODUCTS.length})`;
+    renderMenuBoardChips();
+    renderSignatureCarousel();
+    renderProducts();
+  }
 
   const state = {
     category: 'all',
@@ -796,6 +553,7 @@
     for (const p of featured) {
       const card = document.createElement('article');
       card.className = 'sig-card';
+      const inStock = p.inStock !== false;
       const displayPrice = getProductStartingPrice(p);
       let actionLabel = '+ Thêm 1 bánh';
       if (p.orderMode === 'box') {
@@ -803,13 +561,14 @@
       } else if (p.orderMode === 'fixed') {
         actionLabel = `+ Thêm ${p.variants[0].label.split('(')[0].trim()}`;
       }
+      if (!inStock) actionLabel = 'Tạm hết hôm nay';
 
       card.innerHTML = `
         <div class="sig-media">
           <img class="sig-img-primary" src="${p.image}" alt="${p.name}" loading="lazy">
           ${p.hoverImage ? `<img class="sig-img-second" src="${p.hoverImage}" alt="" aria-hidden="true" loading="lazy">` : ''}
-          ${p.badge ? `<span class="sig-badge">${p.badge}</span>` : ''}
-          <button class="sig-quick-add" type="button">${actionLabel}</button>
+          ${!inStock ? '<span class="sig-badge sig-badge--out">Tạm hết</span>' : p.badge ? `<span class="sig-badge">${p.badge}</span>` : ''}
+          <button class="sig-quick-add" type="button"${inStock ? '' : ' disabled'}>${actionLabel}</button>
         </div>
         <div class="sig-meta">
           <h3>${p.name}</h3>
@@ -818,6 +577,7 @@
       `;
 
       card.querySelector('.sig-quick-add').addEventListener('click', () => {
+        if (!inStock) return;
         if (p.orderMode === 'single') {
           addSingleToCart(p);
         } else if (p.orderMode === 'box') {
@@ -916,11 +676,12 @@
         `;
       }
 
+      const inStock = p.inStock !== false;
       card.innerHTML = `
         <div class="product-thumb">
           <img class="prod-img-primary${p.containPrimary ? ' is-portrait-contain' : ''}" src="${p.image}" alt="${p.name}" loading="lazy">
           ${p.hoverImage ? `<img class="prod-img-second" src="${p.hoverImage}" alt="" aria-hidden="true" loading="lazy">` : ''}
-          ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+          ${!inStock ? '<span class="product-badge product-badge--out">Tạm hết</span>' : p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
         </div>
         <div class="product-body">
           <span class="product-cat">${p.categoryLabel}</span>
@@ -929,11 +690,11 @@
           ${middleHtml}
           <div class="product-foot">
             <span class="product-price">${formatVnd(initialPrice)}</span>
-            <button class="add-btn" type="button">
+            <button class="add-btn" type="button"${inStock ? '' : ' disabled'}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14"/>
               </svg>
-              ${buttonText}
+              ${inStock ? buttonText : 'Tạm hết'}
             </button>
           </div>
         </div>
@@ -1031,6 +792,7 @@
 
     builderFlavorListEl.innerHTML = '';
     for (const flavor of TART_FLAVORS) {
+      if (flavor.available === false && !builderState.selections[flavor.id]) continue;
       const qty = Number(builderState.selections[flavor.id] || 0);
       const surcharge = getFlavorSurcharge(flavor);
       const row = document.createElement('div');
@@ -1624,6 +1386,7 @@
     }
 
     clearCheckoutErrors();
+    const { cakeSubtotal, giftPrice, subtotal } = computeCartTotals();
     const fd = new FormData(checkoutForm);
     const itemsSummary = buildOrderItemsSummary();
     const chosenArea = String(fd.get('area') || state.area).trim();
@@ -1631,6 +1394,24 @@
     const note = String(fd.get('note') || '').trim();
     const noteSentence = note ? ` Ghi chú/Lời chúc: "${note}".` : '';
     const code = `#ENN-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    Store.recordOrder({
+      code,
+      customerName: String(fd.get('name')).trim(),
+      phone: String(fd.get('phone')).trim(),
+      area: chosenArea,
+      address: streetAddress,
+      deliveryDate: String(fd.get('date')),
+      slot: String(fd.get('slot')),
+      giftOption: String(fd.get('giftOption')),
+      note,
+      summaryText: itemsSummary,
+      cakeSubtotal,
+      giftPrice,
+      subtotal,
+      freeshipEligible: cakeSubtotal >= FREESHIP_THRESHOLD,
+      status: 'pending',
+    });
 
     confirmCodeEl.textContent = `Mã đơn đặt trước ${code}`;
     confirmTextEl.textContent =
@@ -1704,9 +1485,13 @@
   syncGiftNoteHints();
   syncDeliveryArea(state.area, false);
   resetDateMin();
-  renderMenuBoardChips();
-  renderSignatureCarousel();
-  renderProducts();
+  reloadCatalogFromStore();
   renderCart();
   updateCarouselProgress();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === Store.CATALOG_STORAGE_KEY) {
+      reloadCatalogFromStore();
+    }
+  });
 })();
