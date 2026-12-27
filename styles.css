@@ -396,16 +396,30 @@ a {
   place-items: center;
 }
 
-/* ---------- 1. Hero Full-Bleed Slideshow ---------- */
+/* ---------- 1. Hero Full-Bleed Slideshow & Above-the-Fold Wrapper ---------- */
+.hero-fold {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--above-hero-h, 171px));
+  min-height: 540px;
+  max-height: 980px;
+}
+
 .hero-slideshow {
   position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   background: #2b1318;
   overflow: hidden;
 }
 
 .slides-stage {
   position: relative;
-  min-height: 620px;
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
 }
 
 .hero-slide {
@@ -418,9 +432,11 @@ a {
 
 .hero-slide.is-active {
   position: relative;
+  flex: 1 1 auto;
+  width: 100%;
   opacity: 1;
   pointer-events: auto;
-  min-height: 620px;
+  min-height: 100%;
   display: flex;
   align-items: center;
 }
@@ -431,7 +447,15 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 46%;
+}
+
+.hero-slide[data-slide="1"] .hero-bg-img {
+  object-position: center 42%;
+}
+
+.hero-slide[data-slide="2"] .hero-bg-img {
+  object-position: center 54%;
 }
 
 .hero-scrim {
@@ -662,6 +686,7 @@ a {
 
 /* ---------- 2. Burgundy Marquee Strip ---------- */
 .marquee-strip {
+  flex-shrink: 0;
   background: var(--burgundy);
   color: var(--cream);
   height: 48px;
@@ -2499,9 +2524,15 @@ a {
     display: none;
   }
 
+  .hero-fold {
+    height: auto;
+    min-height: calc(100svh - var(--above-hero-h, 162px));
+    max-height: none;
+  }
+
   .slides-stage,
   .hero-slide.is-active {
-    min-height: 520px;
+    min-height: 460px;
   }
 
   .hero-overlay-inner {

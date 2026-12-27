@@ -1670,7 +1670,28 @@
     cartDialog.close();
   });
 
+  /* ---------- Sync Above-the-Fold Hero Height ---------- */
+  function syncHeroFoldHeight() {
+    const ann = document.querySelector('.announcement-bar');
+    const branch = document.querySelector('.branch-bar');
+    const header = document.querySelector('.site-header');
+    const totalH =
+      (ann ? ann.offsetHeight : 0) +
+      (branch ? branch.offsetHeight : 0) +
+      (header ? header.offsetHeight : 0);
+    if (totalH > 0) {
+      document.documentElement.style.setProperty('--above-hero-h', `${totalH}px`);
+    }
+  }
+
+  let heroResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(heroResizeRaf);
+    heroResizeRaf = requestAnimationFrame(syncHeroFoldHeight);
+  });
+
   /* ---------- Initialization ---------- */
+  syncHeroFoldHeight();
   loadPersistedState();
   giftOptionSelect.value = state.giftOption;
   syncGiftNoteHints();
